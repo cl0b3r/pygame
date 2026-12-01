@@ -79,6 +79,9 @@ while running:
             entering_name = True  # Ask for the player's name before allowing a restart
             player_name = ""
 
+    if not paused:
+        background.update()  # The backdrop keeps moving on every screen, but freezes on pause
+
     # Draw the frame
     background.draw(screen)  # Space backdrop, drawn first so everything else goes on top
     if selecting_players:

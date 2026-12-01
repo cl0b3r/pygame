@@ -5,7 +5,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 ## Características
 
 - Ventana de 800×600 a 60 FPS.
-- **Fondo espacial** hecho con un mosaico de imágenes.
+- **Fondo espacial en movimiento**, con capas de estrellas a distinta velocidad (*parallax*).
 - **Pantalla inicial** para elegir **1 o 2 jugadores**.
 - Hasta **dos jugadores** en el mismo teclado:
   - Jugador 1 (azul): se mueve con las **flechas**.
@@ -371,3 +371,12 @@ Cada 7 segundos puede aparecer una nave enemiga (máximo 2 a la vez). Baja hasta
   - `find_collision(objeto, lista)` evita repetir el mismo bucle en cada tipo de choque.
 - Nuevo sonido `enemy_shot` (`sfx_laser2.ogg`).
 - Todos los ajustes están en `config.py` (`ENEMY_*`).
+
+### Reto 23 — Fondo en movimiento
+
+El fondo del Reto 17 se desplaza ahora hacia abajo, dando la sensación de que la nave avanza.
+
+- **Desplazamiento sin cortes.** El mosaico se monta sobre una superficie **una pieza más alta** que la ventana (600 + 256 px). En cada fotograma se dibuja en `y = offset - 256` y `offset` aumenta con `(offset + velocidad) % 256`. Al completar una pieza entera vuelve a 0, donde la imagen es idéntica, así que el salto no se ve.
+- **Parallax.** Encima hay dos capas de estrellas hechas con sprites (`star1.png` y `star2.png`): las lejanas son pequeñas y lentas; las cercanas, grandes y rápidas. La diferencia de velocidad crea sensación de profundidad. Una estrella que sale por abajo reaparece arriba en otra columna.
+- `Background.update()` mueve el fondo y `Background.draw()` lo pinta. En `main.py` se llama a `update()` en todas las pantallas excepto en pausa.
+- Ajustes en `config.py`: `BACKGROUND_SCROLL_SPEED` y `STAR_LAYERS`.

@@ -6,6 +6,12 @@ HEIGHT = 600
 FPS = 60
 WINDOW_TITLE = "Space Invaders"
 BACKGROUND_IMAGE = "darkPurple.png"  # Tile repeated to fill the window (assets/Backgrounds)
+BACKGROUND_SCROLL_SPEED = 1.0  # Pixels per frame the backdrop moves down
+# Star layers drawn on top of the backdrop: (number of stars, speed factor, width in pixels, image)
+STAR_LAYERS = [
+    (30, 1.8, 7, "star1.png"),  # Far stars: small and slow
+    (10, 3.5, 11, "star2.png"),  # Near stars: bigger and fast
+]
 PLAYER_COLOR = (60, 140, 255)  # Blue player
 PLAYER_COLOR2 = (255, 140, 60)  # Orange player
 PLAYER_SPEED = 6  # Speed of the player movement
