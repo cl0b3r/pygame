@@ -7,6 +7,7 @@ from background import Background
 from sounds import SoundManager
 from level import get_level
 from menu import LevelMenu
+from progress import load_unlocked_level, unlock_level
 from hud import draw_player_selection, draw_hud, draw_pause, draw_end_screen
 
 # Screens of the game
@@ -21,7 +22,7 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption(WINDOW_TITLE)
 clock = pygame.time.Clock()
 sounds = SoundManager()
-menu = LevelMenu()
+menu = LevelMenu(load_unlocked_level())  # Starts on the newest unlocked level
 
 
 def menu_background():
@@ -40,7 +41,7 @@ player2 = Player(*PLAYER2_START, PLAYER_COLOR2, PLAYER2_SPEED, PLAYER2_IMAGE,
                  PLAYER2_SHOOT_KEYS, PLAYER2_LASER_IMAGE)
 
 current_screen = MENU  # The game starts on the level menu
-level = get_level(1)  # Level chosen in the menu
+level = get_level(menu.selected)  # Level chosen in the menu
 background = menu_background()
 world = None  # The game being played, created once the number of players is chosen
 
@@ -96,6 +97,9 @@ while running:
 
         # M returns to the menu from the pause or the end screen
         elif event.key == pygame.K_m and (paused or finished):
+            if completed:
+                menu.selected = min(level.number + 1, len(LEVELS))  # Highlight the level just unlocked
+            menu.warning = ""
             background = menu_background()
             current_screen = MENU
 
@@ -130,6 +134,8 @@ while running:
         if world.is_lost() or world.is_completed():
             finished = True
             completed = world.is_completed()
+            if completed:
+                menu.unlocked = unlock_level(level.number + 1)  # Saved at once, before asking for the name
             entering_name = True  # Ask for the player's name before showing the options
             player_name = ""
 

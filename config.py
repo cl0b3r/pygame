@@ -158,12 +158,19 @@ LEVELS = [
 # Main menu
 MENU_BACKGROUND = "darkPurple.png"
 MENU_SCROLL_SPEED = 0.6
-MENU_BOX_SIZE = (440, 46)  # Width and height of each level box
+MENU_BOX_SIZE = (540, 46)  # Width and height of each level box
 MENU_BOX_TOP = 135  # Height where the first box starts
 MENU_BOX_IMAGE = "buttonBlue.png"
 MENU_SELECTED_IMAGE = "buttonYellow.png"
 MENU_POINTER_IMAGE = "playerLife1_blue.png"  # Small ship that points at the selected level
 MENU_BOX_TEXT_COLOR = (30, 30, 50)  # Dark text, readable on the white buttons
+MENU_LOCKED_IMAGE = "buttonRed.png"  # Button of a locked level
+MENU_LOCKED_ICON = "numeralX.png"  # Mark shown on a locked level
+MENU_LOCKED_COLOR = (130, 130, 140)  # Text of the locked levels
+MENU_WARNING_COLOR = (255, 100, 100)
+
+# Level progress: a level is unlocked by completing the previous one
+PROGRESS_FILE = "progress.txt"  # Stores the highest unlocked level
 
 # A level is completed by surviving this long
 LEVEL_DURATION = 90_000  # Milliseconds of game time: 1 minute 30 seconds

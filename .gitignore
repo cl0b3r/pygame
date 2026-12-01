@@ -5,5 +5,7 @@ venv/
 .vscode/
 .idea/
 .claude/
-# Local saved scores
+# Local saved scores and unlocked levels
 scores.txt
+progress.txt
+

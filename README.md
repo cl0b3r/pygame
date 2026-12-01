@@ -15,6 +15,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 - **Meteoritos giratorios** con **colisiones precisas** píxel a píxel.
 - **Meteoritos que se parten** en trozos más pequeños al dispararles.
 - **Naves enemigas** que patrullan y disparan (25 puntos al destruirlas).
+- **Niveles desbloqueables**: solo se puede jugar un nivel si se ha superado el anterior.
 - **Cada nivel se supera aguantando 1 min 30 s**, con barra de progreso.
 - **4 niveles** con dificultad creciente, cada uno con su fondo y sus naves enemigas.
 - **Obstáculos** que caen desde la parte superior:
@@ -49,6 +50,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 | `world.py`     | Clase `World`: la partida en curso (objetos, reloj, puntos y colisiones). |
 | `laser.py`     | Clase `Laser`: disparos.                                |
 | `explosion.py` | Clase `Explosion`: destello y chispas.                  |
+| `progress.py`  | Guarda en `progress.txt` los niveles desbloqueados.     |
 | `menu.py`      | Clase `LevelMenu`: menú inicial de niveles.             |
 | `level.py`     | Clase `Level`: ajustes de cada nivel.                   |
 | `enemy.py`     | Clase `Enemy`: naves enemigas que disparan.             |
@@ -428,3 +430,15 @@ El juego arranca ahora en un menú con los cuatro niveles y el TOP 5.
 - Nueva clase `LevelMenu` (`menu.py`): guarda el nivel seleccionado, `handle_key()` responde a las teclas (el operador `%` hace que la selección dé la vuelta) y `draw()` dibuja un botón por nivel (`buttonBlue.png`); el elegido es amarillo (`buttonYellow.png`) y una nave pequeña lo señala.
 - `main.py` usa una variable `current_screen` con tres valores (`MENU`, `PLAYER_SELECTION`, `GAME`) en lugar de variables sueltas: así se ve de un vistazo en qué pantalla está cada bloque de código.
 - El TOP 5 pasa de la pantalla de jugadores al menú. Desaparece la tecla L del Reto 24.
+
+### Reto 27 — Solo se pasa al siguiente nivel si se ha superado el anterior
+
+Al principio solo está disponible el nivel 1. Cada nivel superado desbloquea el siguiente.
+
+- En el menú, los niveles bloqueados aparecen con un botón rojo (`buttonRed.png`), una X (`numeralX.png`), el texto en gris y la palabra *LOCKED*. Si se intenta jugar uno, sale el aviso *Complete level N to unlock level N+1* y no ocurre nada más.
+- Nuevo módulo `progress.py`:
+  - `load_unlocked_level()` lee `progress.txt`. Si no existe o está dañado, devuelve 1.
+  - `unlock_level(n)` guarda el nuevo nivel **solo si es mayor** que el guardado, así que repetir un nivel antiguo no vuelve a bloquear los demás.
+- El progreso se guarda en cuanto se supera el nivel, así que **se conserva al cerrar el juego**. `progress.txt` está en `.gitignore` porque es personal de cada equipo.
+- La opción **N** (siguiente nivel) solo existe tras superar un nivel, y el menú no deja entrar en uno bloqueado: no hay otra forma de saltárselos.
+- Para empezar de cero basta con borrar `progress.txt`.
