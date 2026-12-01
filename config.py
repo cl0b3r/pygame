@@ -155,6 +155,16 @@ LEVELS = [
     },
 ]
 
+# Main menu
+MENU_BACKGROUND = "darkPurple.png"
+MENU_SCROLL_SPEED = 0.6
+MENU_BOX_SIZE = (440, 46)  # Width and height of each level box
+MENU_BOX_TOP = 135  # Height where the first box starts
+MENU_BOX_IMAGE = "buttonBlue.png"
+MENU_SELECTED_IMAGE = "buttonYellow.png"
+MENU_POINTER_IMAGE = "playerLife1_blue.png"  # Small ship that points at the selected level
+MENU_BOX_TEXT_COLOR = (30, 30, 50)  # Dark text, readable on the white buttons
+
 # A level is completed by surviving this long
 LEVEL_DURATION = 90_000  # Milliseconds of game time: 1 minute 30 seconds
 PROGRESS_BAR_SIZE = (200, 12)  # Width and height of the level progress bar

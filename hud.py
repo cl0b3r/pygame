@@ -1,4 +1,4 @@
-"""Texts drawn on top of the game: start screen, score board, pause and game over."""
+"""Texts drawn on top of the game: player selection, score board, pause and end screen."""
 import pygame
 
 from config import *
@@ -48,15 +48,15 @@ def draw_ranking(surface, best_scores, y):
         draw_centered_text(surface, f"{position}. {name}  {score}", y + 8 + position * 26, SMALL_FONT_SIZE)
 
 
-def draw_player_selection(surface, best_scores, level):
-    """Screen where the number of players is chosen"""
-    draw_centered_text(surface, f"Level {level.number}: {level.name}", 90, color=TITLE_COLOR)
-    draw_centered_text(surface, "Press L to change level", 122, SMALL_FONT_SIZE, HINT_COLOR)
-    draw_centered_text(surface, "Number of players?", 170)
-    draw_centered_text(surface, "Press 1 or 2", 210)
-    draw_ranking(surface, best_scores, 280)
-    draw_centered_text(surface, "P1: arrows to move, SPACE to shoot", 490, SMALL_FONT_SIZE, HINT_COLOR)
-    draw_centered_text(surface, "P2: WASD to move, LEFT SHIFT to shoot", 520, SMALL_FONT_SIZE, HINT_COLOR)
+def draw_player_selection(surface, level):
+    """Screen where the number of players is chosen, after picking a level in the menu"""
+    draw_centered_text(surface, f"Level {level.number}: {level.name}", 170, color=TITLE_COLOR)
+    draw_centered_text(surface, "Number of players?", 240)
+    draw_centered_text(surface, "Press 1 or 2", 280)
+    draw_centered_text(surface, f"Survive {format_time(LEVEL_DURATION)} to complete the level", 350, SMALL_FONT_SIZE)
+    draw_centered_text(surface, "P1: arrows to move, SPACE to shoot", 440, SMALL_FONT_SIZE, HINT_COLOR)
+    draw_centered_text(surface, "P2: WASD to move, LEFT SHIFT to shoot", 470, SMALL_FONT_SIZE, HINT_COLOR)
+    draw_centered_text(surface, "ESC: back to the menu", 530, SMALL_FONT_SIZE, HINT_COLOR)
 
 
 def draw_progress_bar(surface, progress):
@@ -98,7 +98,10 @@ def draw_hud(surface, world, high_score):
 
 def draw_pause(surface):
     """Message shown while the game is paused"""
-    draw_centered_text(surface, "PAUSE", HEIGHT // 2 - 12)
+    draw_overlay(surface)
+    draw_centered_text(surface, "PAUSE", HEIGHT // 2 - 50, BIG_FONT_SIZE)
+    draw_centered_text(surface, "Press ESC to continue", HEIGHT // 2 + 20)
+    draw_centered_text(surface, "Press M to return to the menu", HEIGHT // 2 + 60)
 
 
 def draw_overlay(surface):
@@ -132,5 +135,6 @@ def draw_end_screen(surface, completed, level, score, entering_name, player_name
     elif completed:
         options.append("You have beaten the whole game!")
     options.append("Press R to restart")
+    options.append("Press M to return to the menu")
     for index, option in enumerate(options):
         draw_centered_text(surface, option, 320 + index * 40)

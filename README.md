@@ -6,7 +6,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 
 - Ventana de 800×600 a 60 FPS.
 - **Fondo espacial en movimiento**, con capas de estrellas a distinta velocidad (*parallax*).
-- **Pantalla inicial** para elegir **1 o 2 jugadores**.
+- **Menú inicial** para elegir **nivel**, seguido de la elección de **1 o 2 jugadores**.
 - Hasta **dos jugadores** en el mismo teclado:
   - Jugador 1 (azul): se mueve con las **flechas**.
   - Jugador 2 (naranja): se mueve con **W A S D** (más lento).
@@ -49,6 +49,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 | `world.py`     | Clase `World`: la partida en curso (objetos, reloj, puntos y colisiones). |
 | `laser.py`     | Clase `Laser`: disparos.                                |
 | `explosion.py` | Clase `Explosion`: destello y chispas.                  |
+| `menu.py`      | Clase `LevelMenu`: menú inicial de niveles.             |
 | `level.py`     | Clase `Level`: ajustes de cada nivel.                   |
 | `enemy.py`     | Clase `Enemy`: naves enemigas que disparan.             |
 | `collisions.py` | Función `collides()`: colisión precisa con máscaras.   |
@@ -76,7 +77,9 @@ python main.py
 | Reiniciar (al terminar) | R        | R         |
 | Siguiente nivel (al superar uno) | N | N       |
 | Velocidad + / −        | + / −     | —         |
-| Elegir jugadores (inicio) | 1 / 2  | —         |
+| Elegir nivel (menú)    | ↑ / ↓ o 1–4, ENTER | W / S |
+| Elegir jugadores       | 1 / 2     | —         |
+| Volver al menú         | ESC (elección de jugadores) · M (pausa o final) | M |
 | Escribir nombre (fin)  | Teclado + ENTER | — |
 | Salir                  | Cerrar ventana | |
 
@@ -413,3 +416,15 @@ Si al menos un jugador sigue vivo cuando el reloj llega a **1:30**, el nivel est
   - **N**: siguiente nivel (con el mismo número de jugadores);
   - **R**: volver a empezar.
 - Al superar el nivel 4 aparece *You have beaten the whole game!*
+
+### Reto 26 — Menú inicial para seleccionar nivel
+
+El juego arranca ahora en un menú con los cuatro niveles y el TOP 5.
+
+1. En el **menú** se elige nivel con ↑ / ↓ (o W / S, o las teclas 1–4) y se confirma con ENTER.
+2. En la **elección de jugadores** se pulsa 1 o 2 para empezar (ESC vuelve al menú).
+3. Desde la **pausa** o la **pantalla final**, **M** regresa al menú.
+
+- Nueva clase `LevelMenu` (`menu.py`): guarda el nivel seleccionado, `handle_key()` responde a las teclas (el operador `%` hace que la selección dé la vuelta) y `draw()` dibuja un botón por nivel (`buttonBlue.png`); el elegido es amarillo (`buttonYellow.png`) y una nave pequeña lo señala.
+- `main.py` usa una variable `current_screen` con tres valores (`MENU`, `PLAYER_SELECTION`, `GAME`) en lugar de variables sueltas: así se ve de un vistazo en qué pantalla está cada bloque de código.
+- El TOP 5 pasa de la pantalla de jugadores al menú. Desaparece la tecla L del Reto 24.
