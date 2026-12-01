@@ -10,14 +10,15 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 - Hasta **dos jugadores** en el mismo teclado:
   - Jugador 1 (azul): se mueve con las **flechas**.
   - Jugador 2 (naranja): se mueve con **W A S D** (más lento).
-- **Disparos láser**: destruir un meteorito da **5 puntos** extra.
+- **Disparos láser**: destruir un meteorito da entre **5 y 10 puntos** extra.
 - **Efectos de sonido** al disparar, al explotar un meteorito y al recibir daño.
 - **Meteoritos giratorios** con **colisiones precisas** píxel a píxel.
+- **Meteoritos que se parten** en trozos más pequeños al dispararles.
 - **Obstáculos** que caen desde la parte superior:
   - Aparecen inicialmente cada 500 ms en una posición horizontal aleatoria.
   - Color y velocidad aleatorios.
   - Se eliminan al salir de la pantalla.
-- **Puntuación**: +1 por cada meteorito esquivado que sale de la pantalla y +5 por cada meteorito destruido.
+- **Puntuación**: +1 por cada meteorito esquivado que sale de la pantalla y +5, +7 o +10 por cada meteorito destruido según su tamaño.
 - **Pausa** con la tecla ESC.
 - **Tiempo de supervivencia** en segundos, que se congela en pausa y en Game Over.
 - **Dificultad progresiva**: cada 50 puntos los obstáculos aparecen 50 ms antes (mínimo 150 ms).
@@ -336,3 +337,20 @@ El juego suena en tres momentos:
   1. comprobación rápida: si los rectángulos no se tocan, no hay colisión;
   2. si se tocan, `mask.overlap()` mira si coincide algún píxel visible. El `offset` es la posición de un objeto respecto al otro.
 - La máscara del meteorito se recalcula cada vez que gira, para que coincida con lo que se ve.
+
+### Reto 21 — Meteoritos que se parten
+
+Al disparar a un meteorito grande se parte en dos medianos, y cada mediano en dos pequeños. Los pequeños explotan sin dejar trozos.
+
+| Tamaño  | Ancho (px) | Puntos | Se parte en  |
+|---------|------------|--------|--------------|
+| Grande  | 52–70      | 5      | 2 medianos   |
+| Mediano | 34–48      | 7      | 2 pequeños   |
+| Pequeño | 20–30      | 10     | —            |
+
+- Los datos de cada tamaño están en el diccionario `METEOR_TIERS` de `config.py` (sustituye a `METEOR_IMAGES`; el rango total sigue siendo 20–70 px, como en el Reto 2).
+- Los meteoritos nuevos eligen tamaño con `random.choices()` y los pesos de `METEOR_SPAWN_WEIGHTS` (50 % grandes, 30 % medianos y 20 % pequeños).
+- `Obstacle` admite ahora `tier`, `center` y `velocity` para crear fragmentos. La velocidad es un `Vector2` (horizontal y vertical).
+- `Obstacle.split()` devuelve dos fragmentos que salen **uno hacia cada lado**, con una velocidad de caída parecida a la del original.
+- Los fragmentos rebotan en los bordes laterales para no salirse de la pantalla.
+- En `World.destroy_obstacle()` se elimina el meteorito y se añaden sus fragmentos con `self.obstacles.extend(obstacle.split())`.

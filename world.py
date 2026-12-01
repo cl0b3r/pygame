@@ -113,10 +113,11 @@ class World:
         self.lasers = remaining_lasers
 
     def destroy_obstacle(self, obstacle):
-        """Remove a meteor that was shot, show the explosion and award the extra points"""
+        """Remove a meteor that was shot, leave its fragments, show the explosion and award the points"""
         self.obstacles.remove(obstacle)
+        self.obstacles.extend(obstacle.split())
         self.explosions.append(Explosion(obstacle.rect.center, obstacle.rect.width, self.time))
-        self.score += METEOR_DESTROY_POINTS
+        self.score += obstacle.points()
         self.sounds.play("explosion")
 
     def check_player_hits(self):

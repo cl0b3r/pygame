@@ -7,17 +7,30 @@ from assets import load_image
 class Obstacle:
     """A spinning meteor that the player must avoid or destroy"""
 
-    def __init__(self):
-        size = random.randint(OBSTACLE_MIN_SIZE, OBSTACLE_MAX_SIZE)  # Random width in pixels
-        image_name = random.choice(METEOR_IMAGES)  # Random meteor picture
+    def __init__(self, tier=None, center=None, velocity=None):
+        """Create a meteor.
+
+        With no arguments it is a new meteor of a random tier that appears above the screen.
+        The fragments of a broken meteor receive their tier, center and velocity (x, y).
+        """
+        if tier is None:
+            tier = random.choices(list(METEOR_SPAWN_WEIGHTS), weights=list(METEOR_SPAWN_WEIGHTS.values()))[0]
+        self.tier = tier  # "big", "medium" or "small"
+        settings = METEOR_TIERS[tier]
+        size = random.randint(*settings["size"])  # Random width in pixels inside the tier's range
+        image_name = random.choice(settings["images"])  # Random meteor picture
         # The picture without rotation. Every frame is rotated from it, so quality is never lost
         self.original_image = load_image(image_name, size)
         self.angle = random.uniform(0, 360)  # Current rotation in degrees
         # Degrees added every frame; the sign decides the spinning direction
         self.rotation_speed = random.choice((-1, 1)) * random.uniform(METEOR_MIN_SPIN, METEOR_MAX_SPIN)
-        self.speed = random.randint(2, 7)  # Random speed for the obstacle
-        x = random.randint(0, WIDTH - size) + size / 2
-        self.center = pygame.math.Vector2(x, -size)  # Start just above the screen
+
+        if velocity is None:
+            velocity = (0, random.randint(2, 7))  # New meteors fall straight down at a random speed
+        self.velocity = pygame.math.Vector2(velocity)
+        if center is None:
+            center = (random.randint(0, WIDTH - size) + size / 2, -size)  # Start just above the screen
+        self.center = pygame.math.Vector2(center)
         self.rotate()
 
     def rotate(self):
@@ -28,10 +41,30 @@ class Obstacle:
         self.mask = pygame.mask.from_surface(self.image)  # Opaque pixels, for precise collisions
 
     def move(self):
-        """Move the obstacle down the screen while it spins"""
-        self.center.y += self.speed
+        """Move the meteor one frame while it spins"""
+        self.center += self.velocity
         self.angle = (self.angle + self.rotation_speed) % 360
         self.rotate()
+        # Fragments bounce off the side walls so they stay on screen
+        if (self.rect.left < 0 and self.velocity.x < 0) or (self.rect.right > WIDTH and self.velocity.x > 0):
+            self.velocity.x = -self.velocity.x
+
+    def split(self):
+        """Return the fragments left after being shot: two smaller meteors, or none for the smallest tier"""
+        smaller_tier = METEOR_TIERS[self.tier]["splits_into"]
+        if smaller_tier is None:
+            return []
+        fragments = []
+        for direction in (-1, 1):  # One fragment flies to the left and the other to the right
+            speed_x = direction * random.uniform(*FRAGMENT_SIDE_SPEED)
+            speed_y = max(FRAGMENT_MIN_FALL_SPEED, self.velocity.y + random.uniform(-1, 1))
+            center = (self.center.x + direction * self.rect.width / 4, self.center.y)
+            fragments.append(Obstacle(smaller_tier, center, (speed_x, speed_y)))
+        return fragments
+
+    def points(self):
+        """Points awarded for destroying this meteor"""
+        return METEOR_TIERS[self.tier]["points"]
 
     def is_off_screen(self):
         """Check if the obstacle has moved off the screen"""

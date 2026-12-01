@@ -51,7 +51,7 @@ SOUND_CHANNELS = 32  # Sounds that can play at the same time
 
 # Points
 METEOR_DODGE_POINTS = 1  # A meteor leaves the screen without being shot
-METEOR_DESTROY_POINTS = 5  # A meteor is destroyed with a laser
+# Points for destroying a meteor depend on its size: see METEOR_TIERS
 
 # Texts
 FONT_SIZE = 36
@@ -74,11 +74,34 @@ SHIELD_POWERUP_IMAGE = "powerupBlue_shield.png"  # Image of the shield power-up
 OBSTACLE_MIN_SIZE = 20  # Minimum obstacle size in pixels
 OBSTACLE_MAX_SIZE = 70  # Maximum obstacle size in pixels
 
-# Meteor sprites: each obstacle picks one at random
-METEOR_IMAGES = [
-    "meteorBrown_big1.png", "meteorBrown_big2.png", "meteorBrown_big3.png",
-    "meteorGrey_big1.png", "meteorGrey_big2.png", "meteorGrey_big3.png",
-]
+# Meteor tiers. A destroyed meteor splits into two of the "splits_into" tier
+METEOR_TIERS = {
+    "big": {
+        "size": (52, OBSTACLE_MAX_SIZE),  # Range of widths in pixels
+        "points": 5,
+        "splits_into": "medium",
+        "images": ["meteorBrown_big1.png", "meteorBrown_big2.png", "meteorBrown_big3.png",
+                   "meteorGrey_big1.png", "meteorGrey_big2.png", "meteorGrey_big3.png"],
+    },
+    "medium": {
+        "size": (34, 48),
+        "points": 7,
+        "splits_into": "small",
+        "images": ["meteorBrown_med1.png", "meteorBrown_med3.png",
+                   "meteorGrey_med1.png", "meteorGrey_med2.png"],
+    },
+    "small": {
+        "size": (OBSTACLE_MIN_SIZE, 30),
+        "points": 10,  # Small meteors are harder to hit
+        "splits_into": None,  # The smallest ones simply explode
+        "images": ["meteorBrown_small1.png", "meteorBrown_small2.png",
+                   "meteorGrey_small1.png", "meteorGrey_small2.png"],
+    },
+}
+# How often each tier appears from the top of the screen (higher number = more frequent)
+METEOR_SPAWN_WEIGHTS = {"big": 5, "medium": 3, "small": 2}
+FRAGMENT_SIDE_SPEED = (1.0, 2.5)  # Range of horizontal speed of the fragments (pixels per frame)
+FRAGMENT_MIN_FALL_SPEED = 1.5  # Fragments always fall at least this fast
 
 METEOR_MIN_SPIN = 0.5  # Minimum rotation in degrees per frame
 METEOR_MAX_SPIN = 3  # Maximum rotation in degrees per frame
