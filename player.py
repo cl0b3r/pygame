@@ -12,6 +12,7 @@ class Player:
         """Initialize the player with its position, HUD color, ship image and weapon"""
         self.image = load_image(image_name, PLAYER_WIDTH)
         self.rect = self.image.get_rect(topleft=(x, y))  # The rect takes the size of the image
+        self.mask = pygame.mask.from_surface(self.image)  # Opaque pixels, for precise collisions
         self.start_position = (x, y)  # Remember the spawn point for restarts
         self.color = color
         self.speed = speed

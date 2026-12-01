@@ -12,6 +12,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
   - Jugador 2 (naranja): se mueve con **W A S D** (más lento).
 - **Disparos láser**: destruir un meteorito da **5 puntos** extra.
 - **Efectos de sonido** al disparar, al explotar un meteorito y al recibir daño.
+- **Meteoritos giratorios** con **colisiones precisas** píxel a píxel.
 - **Obstáculos** que caen desde la parte superior:
   - Aparecen inicialmente cada 500 ms en una posición horizontal aleatoria.
   - Color y velocidad aleatorios.
@@ -44,6 +45,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 | `world.py`     | Clase `World`: la partida en curso (objetos, reloj, puntos y colisiones). |
 | `laser.py`     | Clase `Laser`: disparos.                                |
 | `explosion.py` | Clase `Explosion`: destello y chispas.                  |
+| `collisions.py` | Función `collides()`: colisión precisa con máscaras.   |
 | `sounds.py`    | Clase `SoundManager`: efectos de sonido.                |
 | `hud.py`       | Textos en pantalla: menús, marcador, pausa y Game Over. |
 
@@ -318,3 +320,19 @@ El juego suena en tres momentos:
 - `pygame.mixer.pre_init(buffer=512)` (antes de `pygame.init()`) reduce el retardo entre la acción y el sonido, y `set_num_channels(32)` permite que suenen muchos efectos a la vez.
 - `World` reproduce los sonidos: al crear un láser, en `destroy_obstacle()` y en el nuevo método `damage_player()`. Este último solo suena si `take_hit()` devuelve `True`, es decir, si de verdad se ha perdido una vida (no durante la invulnerabilidad ni con escudo).
 - Todos los sonidos salen de la carpeta `assets/Bonus/`; para cambiar uno basta con poner otro nombre de archivo en `SOUND_FILES`.
+
+### Reto 20 — Meteoritos que giran y colisiones precisas
+
+**Giro.** Cada meteorito rota mientras cae, con velocidad y sentido aleatorios (entre 0,5 y 3 grados por fotograma, `METEOR_MIN_SPIN` y `METEOR_MAX_SPIN`).
+
+- `Obstacle` guarda la imagen sin girar (`original_image`) y el ángulo actual. En cada fotograma `rotate()` crea la imagen girada con `pygame.transform.rotozoom()`.
+- Siempre se gira **desde la imagen original**: girar una imagen ya girada acumularía pérdida de calidad.
+- Una imagen girada cambia de tamaño, así que el `rect` se vuelve a crear **alrededor del mismo centro** (`get_rect(center=...)`); si no, el meteorito «temblaría» al girar. El centro se guarda en un `Vector2`, que admite decimales.
+
+**Colisiones precisas.** Antes se comparaban rectángulos, así que había impactos con las esquinas transparentes de las imágenes.
+
+- Cada objeto (jugador, meteorito, láser y power-up) tiene ahora una **máscara** (`pygame.mask.from_surface()`): un mapa con los píxeles que se ven.
+- Nueva función `collides(a, b)` en `collisions.py`:
+  1. comprobación rápida: si los rectángulos no se tocan, no hay colisión;
+  2. si se tocan, `mask.overlap()` mira si coincide algún píxel visible. El `offset` es la posición de un objeto respecto al otro.
+- La máscara del meteorito se recalcula cada vez que gira, para que coincida con lo que se ve.

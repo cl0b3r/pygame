@@ -24,6 +24,7 @@ class PowerUp:
         self.image = load_image(self.IMAGES[self.kind], POWERUP_SIZE)
         x = random.randint(0, WIDTH - self.image.get_width())
         self.rect = self.image.get_rect(bottomleft=(x, 0))  # Start just above the screen
+        self.mask = pygame.mask.from_surface(self.image)
         self.speed = POWERUP_FALL_SPEED
 
     def move(self):

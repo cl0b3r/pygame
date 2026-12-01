@@ -1,3 +1,5 @@
+import pygame
+
 from config import *
 from assets import load_image
 
@@ -9,6 +11,7 @@ class Laser:
         """Create the bolt centered at (x, y). A negative speed goes up, a positive one goes down"""
         self.image = load_image(image_name, LASER_WIDTH)
         self.rect = self.image.get_rect(center=(x, y))
+        self.mask = pygame.mask.from_surface(self.image)
         self.speed = speed
 
     def move(self):

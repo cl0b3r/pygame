@@ -2,6 +2,7 @@ from config import *
 from obstacle import Obstacle
 from powerup import PowerUp
 from explosion import Explosion
+from collisions import collides
 
 
 class World:
@@ -86,7 +87,7 @@ class World:
             powerup.move()
             collector = None
             for player in self.alive_players():
-                if player.rect.colliderect(powerup.rect):
+                if collides(player, powerup):
                     collector = player
                     break
             if collector:
@@ -102,7 +103,7 @@ class World:
             laser.move()
             target = None
             for obstacle in self.obstacles:
-                if laser.rect.colliderect(obstacle.rect):
+                if collides(laser, obstacle):
                     target = obstacle
                     break
             if target:
@@ -122,7 +123,7 @@ class World:
         """A meteor touching a player costs one life (invulnerability prevents losing several at once)"""
         for obstacle in self.obstacles:
             for player in self.alive_players():
-                if player.rect.colliderect(obstacle.rect):
+                if collides(player, obstacle):
                     self.damage_player(player)
 
     def damage_player(self, player):

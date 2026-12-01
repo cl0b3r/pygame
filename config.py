@@ -80,6 +80,9 @@ METEOR_IMAGES = [
     "meteorGrey_big1.png", "meteorGrey_big2.png", "meteorGrey_big3.png",
 ]
 
+METEOR_MIN_SPIN = 0.5  # Minimum rotation in degrees per frame
+METEOR_MAX_SPIN = 3  # Maximum rotation in degrees per frame
+
 SPAWN_OBSTACLE_DELAY = 500 #milliseconds
 
 # Increasing difficulty
