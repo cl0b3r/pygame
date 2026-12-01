@@ -2,12 +2,14 @@
 import pygame
 from config import *
 from assets import load_image
+from laser import Laser
 
 class Player:
     """The player controlled by the user"""
 
-    def __init__(self, x, y, color=PLAYER_COLOR, speed=PLAYER_SPEED, image_name=PLAYER_IMAGE):
-        """Initialize the player with a position, a color for the HUD and a ship image"""
+    def __init__(self, x, y, color=PLAYER_COLOR, speed=PLAYER_SPEED, image_name=PLAYER_IMAGE,
+                 shoot_keys=PLAYER_SHOOT_KEYS, laser_image=PLAYER_LASER_IMAGE):
+        """Initialize the player with its position, HUD color, ship image and weapon"""
         self.image = load_image(image_name, PLAYER_WIDTH)
         self.rect = self.image.get_rect(topleft=(x, y))  # The rect takes the size of the image
         self.start_position = (x, y)  # Remember the spawn point for restarts
@@ -19,6 +21,9 @@ class Player:
         self.shield_until = 0  # Game time (ms) until which the shield power-up protects the player
         self.speed_boost = 0  # Extra speed from the speed power-up
         self.speed_boost_until = 0  # Game time (ms) when the speed boost ends
+        self.shoot_keys = shoot_keys  # Any of these keys fires the laser
+        self.laser_image = laser_image
+        self.next_shot_time = 0  # Game time (ms) from which the player can shoot again
 
     def moveArrows(self):
         """Update the player's position based on keyboard input"""
@@ -49,6 +54,22 @@ class Player:
             self.rect.y += self.current_speed()
 
         self.keep_inside_screen()
+
+    def try_shoot(self, now):
+        """Return a new Laser if a shoot key is held and the weapon is ready, otherwise None"""
+        keys = pygame.key.get_pressed()
+        if now < self.next_shot_time or not any(keys[key] for key in self.shoot_keys):
+            return None
+        self.next_shot_time = now + SHOOT_DELAY
+        return Laser(self.laser_image, self.rect.centerx, self.rect.top, -LASER_SPEED)
+
+    def reset(self):
+        """Leave the player ready for a new game"""
+        self.reset_position()
+        self.reset_lives()
+        self.reset_effects()
+        self.reset_speed()
+        self.next_shot_time = 0
 
     def reset_position(self):
         """Move the player back to its initial position"""

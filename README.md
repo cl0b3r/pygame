@@ -10,14 +10,15 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 - Hasta **dos jugadores** en el mismo teclado:
   - Jugador 1 (azul): se mueve con las **flechas**.
   - Jugador 2 (naranja): se mueve con **W A S D** (más lento).
+- **Disparos láser**: destruir un meteorito da **5 puntos** extra.
 - **Obstáculos** que caen desde la parte superior:
   - Aparecen inicialmente cada 500 ms en una posición horizontal aleatoria.
   - Color y velocidad aleatorios.
   - Se eliminan al salir de la pantalla.
-- **Puntuación**: +1 por cada obstáculo esquivado que sale de la pantalla.
+- **Puntuación**: +1 por cada meteorito esquivado que sale de la pantalla y +5 por cada meteorito destruido.
 - **Pausa** con la tecla ESC.
 - **Tiempo de supervivencia** en segundos, que se congela en pausa y en Game Over.
-- **Dificultad progresiva**: cada 10 puntos los obstáculos aparecen 50 ms antes (mínimo 150 ms).
+- **Dificultad progresiva**: cada 50 puntos los obstáculos aparecen 50 ms antes (mínimo 150 ms).
 - **Velocidad ajustable** del jugador 1 con + y − (entre 2 y 12).
 - **Récord de puntuación** (*High Score*) que se conserva entre partidas.
 - **Ranking guardado en `scores.txt`**: al terminar se pide el nombre y la pantalla inicial muestra el TOP 5.
@@ -31,7 +32,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 
 | Archivo        | Descripción                                             |
 |----------------|---------------------------------------------------------|
-| `main.py`      | Inicialización, bucle principal, colisiones y HUD.      |
+| `main.py`      | Inicialización, bucle principal, eventos y pantallas.   |
 | `config.py`    | Constantes del juego.                                   |
 | `player.py`    | Clase `Player`: movimiento (flechas / WASD) y dibujado. |
 | `obstacle.py`  | Clase `Obstacle`: creación aleatoria, caída y dibujado. |
@@ -39,6 +40,10 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 | `scores.py`    | Lectura y guardado de récords en `scores.txt`.          |
 | `background.py` | Clase `Background`: fondo del juego.                   |
 | `assets.py`    | Carga de imágenes y archivos de la carpeta `assets/`.   |
+| `world.py`     | Clase `World`: la partida en curso (objetos, reloj, puntos y colisiones). |
+| `laser.py`     | Clase `Laser`: disparos.                                |
+| `explosion.py` | Clase `Explosion`: destello y chispas.                  |
+| `hud.py`       | Textos en pantalla: menús, marcador, pausa y Game Over. |
 
 ## Requisitos e instalación
 
@@ -56,6 +61,7 @@ python main.py
 |------------------------|-----------|-----------|
 | Mover arriba/abajo     | ↑ / ↓     | W / S     |
 | Mover izquierda/derecha| ← / →     | A / D     |
+| Disparar               | ESPACIO o Ctrl derecho | Shift izquierdo o F |
 | Pausar / continuar     | ESC       | ESC       |
 | Reiniciar (en Game Over) | R       | R         |
 | Velocidad + / −        | + / −     | —         |
@@ -272,3 +278,25 @@ El fondo negro liso se sustituye por un fondo espacial. Las imágenes son del pa
 - El mosaico se monta **una sola vez** en `__init__()` sobre una superficie del tamaño de la ventana; cada fotograma solo hace un `blit`, que es mucho más rápido que pegar todas las piezas 60 veces por segundo.
 - En `main.py`, `screen.fill(BACKGROUND_COLOR)` pasa a ser `background.draw(screen)`. Se dibuja **lo primero** de cada fotograma para que el resto quede por encima.
 - En `config.py`, `BACKGROUND_COLOR` se sustituye por `BACKGROUND_IMAGE`; para cambiar de fondo basta con poner otro nombre (`black.png`, `blue.png`, `purple.png`…).
+
+### Reto 18 — Disparar y destruir meteoritos
+
+Los jugadores disparan láseres. Un meteorito alcanzado explota y da **5 puntos extra** (esquivarlo sigue dando 1).
+
+| Jugador | Disparar                  | Láser |
+|---------|---------------------------|-------|
+| 1       | ESPACIO o Ctrl derecho    | Azul  |
+| 2       | Shift izquierdo o F       | Verde |
+
+- Nueva clase `Laser` (`laser.py`): imagen, `rect` y velocidad vertical (negativa = hacia arriba). Tiene `move()`, `is_off_screen()` y `draw()`.
+- Cambios en `Player`:
+  - `try_shoot(now)` consulta `pygame.key.get_pressed()`, así que **mantener** la tecla dispara en ráfaga, pero solo se crea un láser si ha pasado `SHOOT_DELAY` (300 ms) desde el anterior (`next_shot_time`).
+  - `reset()` deja al jugador listo para una partida nueva (posición, vidas, efectos, velocidad y arma).
+- Colisiones: en `World.update_lasers()` cada láser se mueve y se compara con los meteoritos mediante `colliderect()`. Si hay impacto, desaparecen el láser y el meteorito, se suman `METEOR_DESTROY_POINTS` y se crea una explosión.
+- Nueva clase `Explosion` (`explosion.py`): un destello en el centro (`laserRed08.png` o `laserRed09.png`) y 8 chispas (sprites de `assets/`) que salen en direcciones aleatorias (con `math.cos` y `math.sin`). Todo se va encogiendo con `pygame.transform.smoothscale()` durante 450 ms.
+- **Reorganización del código**: `main.py` tenía mezclados menús, reglas y dibujo.
+  - Nueva clase `World` (`world.py`): todo lo que ocurre en **una partida** (jugadores, meteoritos, power-ups, láseres, explosiones, reloj `time`, puntuación y colisiones). Empezar de cero es simplemente crear un `World` nuevo.
+  - Nuevo módulo `hud.py`: funciones que escriben los textos en pantalla.
+  - `main.py` se queda con el bucle principal, las teclas y el cambio entre pantallas.
+- Como ahora se puntúa mucho más rápido, la dificultad (Reto 7) sube cada **50** puntos en vez de cada 10 (`POINTS_PER_DIFFICULTY_LEVEL`).
+- El jugador 2 aparece ahora abajo (`PLAYER2_START`), para que no empiece tapado por el marcador.

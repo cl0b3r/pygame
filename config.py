@@ -1,11 +1,17 @@
+import pygame
+
 # Game constants
 WIDTH = 800
 HEIGHT = 600
 FPS = 60
+WINDOW_TITLE = "Space Invaders"
 BACKGROUND_IMAGE = "darkPurple.png"  # Tile repeated to fill the window (assets/Backgrounds)
 PLAYER_COLOR = (60, 140, 255)  # Blue player
 PLAYER_COLOR2 = (255, 140, 60)  # Orange player
 PLAYER_SPEED = 6  # Speed of the player movement
+PLAYER2_SPEED = 2  # Speed of the second player
+PLAYER_START = (375, 530)  # Spawn point of player 1
+PLAYER2_START = (100, 530)  # Spawn point of player 2
 PLAYER_MIN_SPEED = 2  # Minimum speed reachable with the - key
 PLAYER_MAX_SPEED = 12  # Maximum speed reachable with the + key
 PLAYER_SPEED_STEP = 1  # Speed change per key press
@@ -18,6 +24,34 @@ PLAYER_MAX_LIVES = 5  # Lives can never go above this value with power-ups
 PLAYER_IMAGE = "playerShip1_blue.png"  # Player 1 ship
 PLAYER2_IMAGE = "playerShip1_orange.png"  # Player 2 ship
 PLAYER_WIDTH = 60  # Width in pixels; the height keeps the image proportions
+
+# Shooting
+PLAYER_SHOOT_KEYS = (pygame.K_SPACE, pygame.K_RCTRL)  # Keys that fire player 1's laser
+PLAYER2_SHOOT_KEYS = (pygame.K_LSHIFT, pygame.K_f)  # Keys that fire player 2's laser
+SHOOT_DELAY = 300  # Milliseconds between two shots while the key is held
+LASER_SPEED = 10  # Pixels per frame of the players' bolts
+LASER_WIDTH = 6  # Width in pixels; the height keeps the image proportions
+PLAYER_LASER_IMAGE = "laserBlue01.png"
+PLAYER2_LASER_IMAGE = "laserGreen03.png"
+
+# Explosions
+EXPLOSION_DURATION = 450  # Milliseconds
+EXPLOSION_SPARKS = 8  # Sparks flying away from the center
+EXPLOSION_MIN_SIZE = 14  # Smallest width in pixels of the flash
+EXPLOSION_FLASH_IMAGES = ["laserRed08.png", "laserRed09.png"]  # Impact sprites
+EXPLOSION_SPARK_IMAGES = ["laserRed10.png", "star1.png", "star2.png", "star3.png"]
+
+# Points
+METEOR_DODGE_POINTS = 1  # A meteor leaves the screen without being shot
+METEOR_DESTROY_POINTS = 5  # A meteor is destroyed with a laser
+
+# Texts
+FONT_SIZE = 36
+SMALL_FONT_SIZE = 26
+TEXT_COLOR = (255, 255, 255)
+TITLE_COLOR = (255, 215, 0)  # Gold
+HINT_COLOR = (200, 200, 200)
+GAME_OVER_COLOR = (255, 0, 0)
 
 # Power-ups
 POWERUP_SPAWN_DELAY = 8000  # Milliseconds of game time between power-ups
@@ -41,7 +75,7 @@ METEOR_IMAGES = [
 SPAWN_OBSTACLE_DELAY = 500 #milliseconds
 
 # Increasing difficulty
-POINTS_PER_DIFFICULTY_LEVEL = 10  # Every this many points the spawn rate increases
+POINTS_PER_DIFFICULTY_LEVEL = 50  # Every this many points the spawn rate increases
 SPAWN_DELAY_DECREASE = 50  # Milliseconds removed from the spawn delay per level
 MIN_SPAWN_OBSTACLE_DELAY = 150  # The spawn delay never goes below this value (milliseconds)
 
