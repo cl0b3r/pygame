@@ -7,8 +7,9 @@ from explosion import Explosion
 class World:
     """One game being played: its objects, its clock, its score and the collisions between them"""
 
-    def __init__(self, players):
+    def __init__(self, players, sounds):
         self.players = players  # Players taking part in this game
+        self.sounds = sounds  # SoundManager that plays the effects
         for player in players:
             player.reset()  # Every game starts from the initial state
 
@@ -76,6 +77,7 @@ class World:
             laser = player.try_shoot(self.time)
             if laser:
                 self.lasers.append(laser)
+                self.sounds.play("shot")
 
     def update_powerups(self):
         """Move the power-ups and give their effect to the first player that touches them"""
@@ -114,13 +116,19 @@ class World:
         self.obstacles.remove(obstacle)
         self.explosions.append(Explosion(obstacle.rect.center, obstacle.rect.width, self.time))
         self.score += METEOR_DESTROY_POINTS
+        self.sounds.play("explosion")
 
     def check_player_hits(self):
         """A meteor touching a player costs one life (invulnerability prevents losing several at once)"""
         for obstacle in self.obstacles:
             for player in self.alive_players():
                 if player.rect.colliderect(obstacle.rect):
-                    player.take_hit(self.time)
+                    self.damage_player(player)
+
+    def damage_player(self, player):
+        """Hurt a player; the damage sound only plays if a life was really lost"""
+        if player.take_hit(self.time):
+            self.sounds.play("damage")
 
     def remove_dodged_obstacles(self):
         """Remove the meteors that left the screen and award one point for each"""

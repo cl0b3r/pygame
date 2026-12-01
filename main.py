@@ -4,14 +4,17 @@ from player import Player
 from world import World
 from scores import top_scores, save_score
 from background import Background
+from sounds import SoundManager
 from hud import draw_player_selection, draw_hud, draw_pause, draw_game_over
 
 # Initialize Pygame
+pygame.mixer.pre_init(buffer=512)  # Small audio buffer so the effects play without delay
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption(WINDOW_TITLE)
 clock = pygame.time.Clock()
 background = Background()
+sounds = SoundManager()
 
 # Create the two player objects
 player = Player(*PLAYER_START)
@@ -40,7 +43,7 @@ while running:
         # Player count selection screen: only the 1 and 2 keys are accepted
         elif selecting_players:
             if event.type == pygame.KEYDOWN and event.unicode in ("1", "2"):
-                world = World([player, player2] if event.unicode == "2" else [player])
+                world = World([player, player2] if event.unicode == "2" else [player], sounds)
                 selecting_players = False
         # Name entry after a game over: letters build the name, BACKSPACE deletes, ENTER saves
         elif entering_name:

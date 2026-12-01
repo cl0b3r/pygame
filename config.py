@@ -41,6 +41,14 @@ EXPLOSION_MIN_SIZE = 14  # Smallest width in pixels of the flash
 EXPLOSION_FLASH_IMAGES = ["laserRed08.png", "laserRed09.png"]  # Impact sprites
 EXPLOSION_SPARK_IMAGES = ["laserRed10.png", "star1.png", "star2.png", "star3.png"]
 
+# Sounds: name -> (file inside assets/, volume from 0 to 1)
+SOUND_FILES = {
+    "shot": ("sfx_laser1.ogg", 0.25),
+    "explosion": ("sfx_zap.ogg", 0.4),
+    "damage": ("sfx_shieldDown.ogg", 0.8),
+}
+SOUND_CHANNELS = 32  # Sounds that can play at the same time
+
 # Points
 METEOR_DODGE_POINTS = 1  # A meteor leaves the screen without being shot
 METEOR_DESTROY_POINTS = 5  # A meteor is destroyed with a laser

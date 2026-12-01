@@ -11,6 +11,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
   - Jugador 1 (azul): se mueve con las **flechas**.
   - Jugador 2 (naranja): se mueve con **W A S D** (más lento).
 - **Disparos láser**: destruir un meteorito da **5 puntos** extra.
+- **Efectos de sonido** al disparar, al explotar un meteorito y al recibir daño.
 - **Obstáculos** que caen desde la parte superior:
   - Aparecen inicialmente cada 500 ms en una posición horizontal aleatoria.
   - Color y velocidad aleatorios.
@@ -43,6 +44,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 | `world.py`     | Clase `World`: la partida en curso (objetos, reloj, puntos y colisiones). |
 | `laser.py`     | Clase `Laser`: disparos.                                |
 | `explosion.py` | Clase `Explosion`: destello y chispas.                  |
+| `sounds.py`    | Clase `SoundManager`: efectos de sonido.                |
 | `hud.py`       | Textos en pantalla: menús, marcador, pausa y Game Over. |
 
 ## Requisitos e instalación
@@ -300,3 +302,19 @@ Los jugadores disparan láseres. Un meteorito alcanzado explota y da **5 puntos 
   - `main.py` se queda con el bucle principal, las teclas y el cambio entre pantallas.
 - Como ahora se puntúa mucho más rápido, la dificultad (Reto 7) sube cada **50** puntos en vez de cada 10 (`POINTS_PER_DIFFICULTY_LEVEL`).
 - El jugador 2 aparece ahora abajo (`PLAYER2_START`), para que no empiece tapado por el marcador.
+
+### Reto 19 — Sonidos
+
+El juego suena en tres momentos:
+
+| Momento                 | Archivo                           | Origen |
+|-------------------------|-----------------------------------|--------|
+| Disparo                 | `assets/Bonus/sfx_laser1.ogg`     | Kenney (CC0) |
+| Explosión de meteorito  | `assets/Bonus/sfx_zap.ogg`        | Kenney (CC0) |
+| Daño al jugador         | `assets/Bonus/sfx_shieldDown.ogg` | Kenney (CC0) |
+
+- Nueva clase `SoundManager` (`sounds.py`): carga cada sonido **una sola vez** al arrancar con `pygame.mixer.Sound()`, le ajusta el volumen y lo reproduce por su nombre con `play("shot")`. Si el ordenador no tiene salida de audio, el juego funciona en silencio.
+- Los archivos y volúmenes están en el diccionario `SOUND_FILES` de `config.py`.
+- `pygame.mixer.pre_init(buffer=512)` (antes de `pygame.init()`) reduce el retardo entre la acción y el sonido, y `set_num_channels(32)` permite que suenen muchos efectos a la vez.
+- `World` reproduce los sonidos: al crear un láser, en `destroy_obstacle()` y en el nuevo método `damage_player()`. Este último solo suena si `take_hit()` devuelve `True`, es decir, si de verdad se ha perdido una vida (no durante la invulnerabilidad ni con escudo).
+- Todos los sonidos salen de la carpeta `assets/Bonus/`; para cambiar uno basta con poner otro nombre de archivo en `SOUND_FILES`.
