@@ -5,6 +5,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 ## Características
 
 - Ventana de 800×600 a 60 FPS.
+- **Fondo espacial** hecho con un mosaico de imágenes.
 - **Pantalla inicial** para elegir **1 o 2 jugadores**.
 - Hasta **dos jugadores** en el mismo teclado:
   - Jugador 1 (azul): se mueve con las **flechas**.
@@ -36,6 +37,8 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 | `obstacle.py`  | Clase `Obstacle`: creación aleatoria, caída y dibujado. |
 | `powerup.py`   | Clase `PowerUp`: objetos especiales y sus efectos.      |
 | `scores.py`    | Lectura y guardado de récords en `scores.txt`.          |
+| `background.py` | Clase `Background`: fondo del juego.                   |
+| `assets.py`    | Carga de imágenes y archivos de la carpeta `assets/`.   |
 
 ## Requisitos e instalación
 
@@ -259,3 +262,13 @@ Los power-ups dejan de dibujarse como círculos con una letra y pasan a mostrar 
   - La imagen se carga con `load_image()` (Reto 14) y el `rect` toma su tamaño, colocándose justo encima de la pantalla como los meteoritos.
   - `draw(surface)` usa `surface.blit()` y ya no necesita recibir una fuente.
 - En `main.py` se llama a `powerup.draw(screen)` sin la fuente; `small_font` se sigue usando para el ranking y los temporizadores de los efectos.
+
+### Reto 17 — Fondo del juego
+
+El fondo negro liso se sustituye por un fondo espacial. Las imágenes son del paquete **Space Shooter Remastered de Kenney** (licencia CC0, carpeta `assets/Backgrounds/`).
+
+- Nueva clase `Background` en el módulo `background.py`.
+- Las imágenes de fondo miden 256×256 píxeles, menos que la ventana (800×600), así que se repiten en forma de **mosaico**: dos bucles `for` recorren la ventana de 256 en 256 píxeles y pegan una copia en cada posición.
+- El mosaico se monta **una sola vez** en `__init__()` sobre una superficie del tamaño de la ventana; cada fotograma solo hace un `blit`, que es mucho más rápido que pegar todas las piezas 60 veces por segundo.
+- En `main.py`, `screen.fill(BACKGROUND_COLOR)` pasa a ser `background.draw(screen)`. Se dibuja **lo primero** de cada fotograma para que el resto quede por encima.
+- En `config.py`, `BACKGROUND_COLOR` se sustituye por `BACKGROUND_IMAGE`; para cambiar de fondo basta con poner otro nombre (`black.png`, `blue.png`, `purple.png`…).
