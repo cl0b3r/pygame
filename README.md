@@ -1,64 +1,14 @@
 # SpaceInvaders_PyGame
 
-Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Actualmente es un prototipo de esquivar obstáculos que servirá de base para un juego de tipo *shoot 'em up* espacial.
+*Shoot 'em up* espacial en 2D desarrollado en Python con [Pygame](https://www.pygame.org/): esquiva y destruye meteoritos, combate naves enemigas y supera 4 niveles.
 
-## Características
+## Gameplay
 
-- Ventana de 800×600 a 60 FPS.
-- **Fondo espacial en movimiento**, con capas de estrellas a distinta velocidad (*parallax*).
-- **Menú inicial** para elegir **nivel**, seguido de la elección de **1 o 2 jugadores**.
-- Hasta **dos jugadores** en el mismo teclado:
-  - Jugador 1 (azul): se mueve con las **flechas**.
-  - Jugador 2 (naranja): se mueve con **W A S D** (más lento).
-- **Disparos láser**: destruir un meteorito da entre **5 y 10 puntos** extra.
-- **Efectos de sonido** al disparar, al explotar un meteorito y al recibir daño.
-- **Meteoritos giratorios** con **colisiones precisas** píxel a píxel.
-- **Meteoritos que se parten** en trozos más pequeños al dispararles.
-- **Naves enemigas** que patrullan y disparan (25 puntos al destruirlas).
-- **Niveles desbloqueables**: solo se puede jugar un nivel si se ha superado el anterior.
-- **Cada nivel se supera aguantando 1 min 30 s**, con barra de progreso.
-- **4 niveles** con dificultad creciente, cada uno con su fondo y sus naves enemigas.
-- **Obstáculos** que caen desde la parte superior:
-  - Aparecen inicialmente cada 500 ms en una posición horizontal aleatoria.
-  - Color y velocidad aleatorios.
-  - Se eliminan al salir de la pantalla.
-- **Puntuación**: +1 por cada meteorito esquivado que sale de la pantalla y +5, +7 o +10 por cada meteorito destruido según su tamaño.
-- **Pausa** con la tecla ESC.
-- **Tiempo de supervivencia** (minutos:segundos), que se congela en pausa y al terminar la partida.
-- **Dificultad progresiva**: cada 50 puntos los obstáculos aparecen 50 ms antes (mínimo 150 ms).
-- **Velocidad ajustable** del jugador 1 con + y − (entre 2 y 12).
-- **Récord de puntuación** (*High Score*) que se conserva entre partidas.
-- **Ranking guardado en `scores.txt`**: al terminar se pide el nombre y la pantalla inicial muestra el TOP 5.
-- **Sistema de vidas**: cada jugador tiene 3 vidas y 2 s de invulnerabilidad (parpadeo) tras cada impacto.
-- **Power-ups** cada 8 s: velocidad temporal (S), vida extra (L) o escudo de invulnerabilidad (I).
-- **Game Over** cuando todos los jugadores activos se quedan sin vidas.
-- **Reinicio** de la partida con la tecla R tras el Game Over.
-- Configuración centralizada en `config.py` (tamaño, FPS, colores, velocidades, frecuencia de aparición).
+<!-- GAMEPLAY: para incrustar el vídeo, edita este README en github.com, borra la línea de abajo
+     y arrastra aquí el archivo .mp4. GitHub pondrá un enlace que se muestra como reproductor. -->
+*Vídeo pendiente de subir.*
 
-## Estructura
-
-| Archivo        | Descripción                                             |
-|----------------|---------------------------------------------------------|
-| `main.py`      | Inicialización, bucle principal, eventos y pantallas.   |
-| `config.py`    | Constantes del juego.                                   |
-| `player.py`    | Clase `Player`: movimiento (flechas / WASD) y dibujado. |
-| `obstacle.py`  | Clase `Obstacle`: creación aleatoria, caída y dibujado. |
-| `powerup.py`   | Clase `PowerUp`: objetos especiales y sus efectos.      |
-| `scores.py`    | Lectura y guardado de récords en `scores.txt`.          |
-| `background.py` | Clase `Background`: fondo del juego.                   |
-| `assets.py`    | Carga de imágenes y archivos de la carpeta `assets/`.   |
-| `world.py`     | Clase `World`: la partida en curso (objetos, reloj, puntos y colisiones). |
-| `laser.py`     | Clase `Laser`: disparos.                                |
-| `explosion.py` | Clase `Explosion`: destello y chispas.                  |
-| `progress.py`  | Guarda en `progress.txt` los niveles desbloqueados.     |
-| `menu.py`      | Clase `LevelMenu`: menú inicial de niveles.             |
-| `level.py`     | Clase `Level`: ajustes de cada nivel.                   |
-| `enemy.py`     | Clase `Enemy`: naves enemigas que disparan.             |
-| `collisions.py` | Función `collides()`: colisión precisa con máscaras.   |
-| `sounds.py`    | Clase `SoundManager`: efectos de sonido.                |
-| `hud.py`       | Textos en pantalla: menús, marcador, pausa y Game Over. |
-
-## Requisitos e instalación
+## Cómo ejecutarlo
 
 - Python 3.8+
 - Pygame
@@ -68,22 +18,80 @@ pip install pygame
 python main.py
 ```
 
+Si `pip install pygame` falla (puede pasar con versiones muy nuevas de Python), instala `pip install pygame-ce`, que es compatible.
+
 ## Controles
 
-| Acción                 | Jugador 1 | Jugador 2 |
-|------------------------|-----------|-----------|
-| Mover arriba/abajo     | ↑ / ↓     | W / S     |
-| Mover izquierda/derecha| ← / →     | A / D     |
-| Disparar               | ESPACIO o Ctrl derecho | Shift izquierdo o F |
-| Pausar / continuar     | ESC       | ESC       |
-| Reiniciar (al terminar) | R        | R         |
-| Siguiente nivel (al superar uno) | N | N       |
-| Velocidad + / −        | + / −     | —         |
-| Elegir nivel (menú)    | ↑ / ↓ o 1–4, ENTER | W / S |
-| Elegir jugadores       | 1 / 2     | —         |
-| Volver al menú         | ESC (elección de jugadores) · M (pausa o final) | M |
-| Escribir nombre (fin)  | Teclado + ENTER | — |
-| Salir                  | Cerrar ventana | |
+| Acción                     | Jugador 1                  | Jugador 2             |
+|----------------------------|----------------------------|-----------------------|
+| Mover                      | Flechas                    | W A S D               |
+| Disparar                   | ESPACIO o Ctrl derecho     | Shift izquierdo o F   |
+| Elegir nivel (menú)        | ↑ / ↓ o 1–4, ENTER         | W / S                 |
+| Elegir número de jugadores | 1 / 2                      | —                     |
+| Pausar / continuar         | ESC                        | ESC                   |
+| Velocidad + / −            | + / −                      | —                     |
+| Escribir nombre (al final) | Teclado + ENTER            | —                     |
+| Siguiente nivel (al superarlo) | N                      | N                     |
+| Reiniciar (al terminar)    | R                          | R                     |
+| Volver al menú             | M (pausa o pantalla final), ESC (elección de jugadores) | M |
+| Salir                      | Cerrar la ventana          |                       |
+
+## Los 11 puntos pedidos
+
+| #  | Punto                                           | Explicación |
+|----|-------------------------------------------------|-------------|
+| 1  | Fondo del juego                                 | [Reto 17](#reto-17--fondo-del-juego) |
+| 2  | El jugador dispara, destruye meteoritos y suma puntos extra | [Reto 18](#reto-18--disparar-y-destruir-meteoritos) |
+| 3  | Sonidos: disparo, explosión y daño              | [Reto 19](#reto-19--sonidos) |
+| 4  | Meteoritos que giran y colisiones precisas      | [Reto 20](#reto-20--meteoritos-que-giran-y-colisiones-precisas) |
+| 5  | Meteoritos que se parten                        | [Reto 21](#reto-21--meteoritos-que-se-parten) |
+| 6  | Naves enemigas que disparan                     | [Reto 22](#reto-22--naves-enemigas-que-disparan) |
+| 7  | Fondo en movimiento                             | [Reto 23](#reto-23--fondo-en-movimiento) |
+| 8  | 4 niveles                                       | [Reto 24](#reto-24--cuatro-niveles) |
+| 9  | Un nivel se completa aguantando 1 min 30 s      | [Reto 25](#reto-25--terminar-un-nivel-aguantando-1-min-30-s) |
+| 10 | Menú inicial para seleccionar nivel             | [Reto 26](#reto-26--menú-inicial-para-seleccionar-nivel) |
+| 11 | Solo se pasa de nivel tras superar el anterior  | [Reto 27](#reto-27--solo-se-pasa-al-siguiente-nivel-si-se-ha-superado-el-anterior) |
+
+## Características
+
+- Ventana de 800×600 a 60 FPS.
+- **Menú inicial** con 4 niveles y TOP 5; después se elige **1 o 2 jugadores** en el mismo teclado.
+- **4 niveles** con dificultad creciente, que se **desbloquean** uno tras otro.
+- Un nivel se supera **aguantando 1 min 30 s**, con barra de progreso.
+- **Fondo espacial en movimiento** con capas de estrellas (*parallax*).
+- **Disparos láser** y **efectos de sonido**.
+- **Meteoritos giratorios** que **se parten**, con **colisiones precisas** píxel a píxel.
+- **Naves enemigas** que patrullan y disparan (en los niveles 3 y 4, apuntando).
+- **Puntuación**: +1 por meteorito esquivado, +5 / +7 / +10 por meteorito destruido y +25 por nave.
+- **Dificultad progresiva** dentro de cada nivel.
+- **3 vidas** por jugador, con 2 s de invulnerabilidad tras cada impacto.
+- **Power-ups** cada 8 s: velocidad, vida extra o escudo.
+- **Pausa**, velocidad ajustable del jugador 1, récord y ranking guardado en `scores.txt`.
+- Todas las imágenes y sonidos salen de la carpeta `assets/`.
+- Configuración centralizada en `config.py`.
+
+## Estructura
+
+| Archivo         | Descripción                                                  |
+|-----------------|--------------------------------------------------------------|
+| `main.py`       | Inicialización, bucle principal, teclas y cambio de pantalla. |
+| `config.py`     | Constantes del juego y datos de los niveles.                 |
+| `world.py`      | Clase `World`: la partida en curso (objetos, reloj, puntos y colisiones). |
+| `player.py`     | Clase `Player`: movimiento, disparo, vidas y efectos.        |
+| `obstacle.py`   | Clase `Obstacle`: meteoritos que giran y se parten.          |
+| `enemy.py`      | Clase `Enemy`: naves enemigas que disparan.                  |
+| `laser.py`      | Clase `Laser`: disparos.                                     |
+| `powerup.py`    | Clase `PowerUp`: objetos especiales y sus efectos.           |
+| `explosion.py`  | Clase `Explosion`: destello y chispas.                       |
+| `collisions.py` | Función `collides()`: colisión precisa con máscaras.         |
+| `level.py`      | Clase `Level`: ajustes de cada nivel.                        |
+| `progress.py`   | Guarda en `progress.txt` los niveles desbloqueados.          |
+| `menu.py`       | Clase `LevelMenu`: menú inicial de niveles.                  |
+| `hud.py`        | Textos en pantalla: marcador, barra, pausa y pantalla final. |
+| `background.py` | Clase `Background`: fondo en movimiento.                     |
+| `sounds.py`     | Clase `SoundManager`: efectos de sonido.                     |
+| `scores.py`     | Lectura y guardado de récords en `scores.txt`.               |
+| `assets.py`     | Carga de imágenes y archivos de la carpeta `assets/`.        |
 
 ## Retos
 
