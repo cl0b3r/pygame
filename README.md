@@ -213,7 +213,7 @@ Cada 8 segundos de juego cae un objeto especial (un círculo con una letra, para
 |--------|----------|-----------------------------------------------------------------|
 | **S**  | Amarillo | +4 de velocidad durante 5 s.                                    |
 | **L**  | Verde    | Recupera una vida (máximo 5).                                   |
-| **I**  | Lila     | Escudo: invulnerable durante 5 s (contorno blanco alrededor).   |
+| **I**  | Lila     | Escudo: invulnerable durante 5 s (burbuja alrededor de la nave).   |
 
 - Nueva clase `PowerUp` en el archivo independiente `powerup.py`, con `move()`, `is_off_screen()`, `draw()` y `apply(player, now)`, que aplica el efecto según su tipo (`SPEED`, `LIFE` o `SHIELD`, elegido al azar).
 - Nuevas constantes en `config.py`: `POWERUP_SPAWN_DELAY`, `POWERUP_SIZE`, `POWERUP_FALL_SPEED`, `POWERUP_DURATION`, `SPEED_BOOST_AMOUNT` y `PLAYER_MAX_LIVES`.
@@ -442,3 +442,17 @@ Al principio solo está disponible el nivel 1. Cada nivel superado desbloquea el
 - El progreso se guarda en cuanto se supera el nivel, así que **se conserva al cerrar el juego**. `progress.txt` está en `.gitignore` porque es personal de cada equipo.
 - La opción **N** (siguiente nivel) solo existe tras superar un nivel, y el menú no deja entrar en uno bloqueado: no hay otra forma de saltárselos.
 - Para empezar de cero basta con borrar `progress.txt`.
+
+## Solo recursos de `assets/`
+
+Todas las imágenes y sonidos del juego salen de la carpeta `assets/` (paquete **Space Shooter Remastered de Kenney**, CC0); no se genera ni se dibuja ningún gráfico ni audio propio.
+
+| Elemento                    | Archivos |
+|-----------------------------|----------|
+| Fondos y velo de pausa      | `Backgrounds/*.png` |
+| Estrellas                   | `star1.png`, `star2.png` |
+| Explosiones                 | `laserRed08/09/10.png`, `star1/2/3.png` |
+| Barra de progreso           | `laserGreen03.png` |
+| Botones del menú            | `buttonBlue.png`, `buttonYellow.png`, `buttonRed.png`, `numeralX.png`, `playerLife1_blue.png` |
+| Escudo                      | `shield3.png` (sustituye al contorno blanco del Reto 12) |
+| Sonidos                     | `sfx_laser1.ogg`, `sfx_laser2.ogg`, `sfx_zap.ogg`, `sfx_shieldDown.ogg` |

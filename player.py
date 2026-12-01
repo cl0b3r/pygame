@@ -144,9 +144,10 @@ class Player:
 
     def draw(self, surface, now=0):
         """Draw the player on the given surface, blinking while invulnerable"""
-        # Blink only for the post-hit invulnerability; the shield is shown with an outline instead
+        # Blink only for the post-hit invulnerability; the shield is shown with a bubble instead
         if now < self.invulnerable_until and (now // BLINK_INTERVAL) % 2 == 0:
             return  # Skip drawing on alternate intervals to create a blink effect
         surface.blit(self.image, self.rect)  # Draw the ship image at the player's position
         if self.has_shield(now):
-            pygame.draw.rect(surface, (255, 255, 255), self.rect.inflate(12, 12), 3)
+            bubble = load_image(SHIELD_IMAGE, SHIELD_WIDTH)
+            surface.blit(bubble, bubble.get_rect(center=self.rect.center))

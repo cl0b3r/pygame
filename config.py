@@ -87,6 +87,8 @@ SPEED_BOOST_AMOUNT = 4  # Extra speed given by the speed power-up
 SPEED_POWERUP_IMAGE = "powerupYellow_bolt.png"  # Image of the speed power-up
 LIFE_POWERUP_IMAGE = "pill_green.png"  # Image of the extra life power-up
 SHIELD_POWERUP_IMAGE = "powerupBlue_shield.png"  # Image of the shield power-up
+SHIELD_IMAGE = "shield3.png"  # Bubble drawn around a protected ship
+SHIELD_WIDTH = 86  # Width in pixels of the bubble
 
 OBSTACLE_MIN_SIZE = 20  # Minimum obstacle size in pixels
 OBSTACLE_MAX_SIZE = 70  # Maximum obstacle size in pixels
