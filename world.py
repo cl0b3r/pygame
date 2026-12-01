@@ -41,9 +41,13 @@ class World:
         """Return True when every player has run out of lives"""
         return not self.alive_players()
 
-    def survival_seconds(self):
-        """Whole seconds the players have survived"""
-        return self.time // 1000
+    def is_completed(self):
+        """Return True when the players have survived the whole duration of the level"""
+        return self.time >= LEVEL_DURATION and not self.is_lost()
+
+    def progress(self):
+        """Fraction of the level already survived, from 0 to 1"""
+        return min(1, self.time / LEVEL_DURATION)
 
     def update(self, dt):
         """Advance the game by dt milliseconds (one frame)"""

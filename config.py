@@ -69,10 +69,14 @@ METEOR_DODGE_POINTS = 1  # A meteor leaves the screen without being shot
 # Texts
 FONT_SIZE = 36
 SMALL_FONT_SIZE = 26
+BIG_FONT_SIZE = 64
 TEXT_COLOR = (255, 255, 255)
 TITLE_COLOR = (255, 215, 0)  # Gold
 HINT_COLOR = (200, 200, 200)
 GAME_OVER_COLOR = (255, 0, 0)
+VICTORY_COLOR = (80, 220, 120)
+OVERLAY_IMAGE = "black.png"  # Tiled half transparent behind the pause and end screens
+OVERLAY_ALPHA = 180  # Opacity of that veil (0 to 255)
 
 # Power-ups
 POWERUP_SPAWN_DELAY = 8000  # Milliseconds of game time between power-ups
@@ -150,6 +154,12 @@ LEVELS = [
         "enemy_health": 3, "enemy_shot_delay": 1500, "enemy_shot_speed": 7, "aimed_shots": True,
     },
 ]
+
+# A level is completed by surviving this long
+LEVEL_DURATION = 90_000  # Milliseconds of game time: 1 minute 30 seconds
+PROGRESS_BAR_SIZE = (200, 12)  # Width and height of the level progress bar
+PROGRESS_BAR_IMAGE = "laserGreen03.png"  # Laser sprite turned sideways and stretched
+PROGRESS_BAR_EMPTY_ALPHA = 60  # Opacity of the part of the bar still to be filled (0 to 255)
 
 # Saved high scores
 SCORES_FILE = "scores.txt"  # File where the scores are stored

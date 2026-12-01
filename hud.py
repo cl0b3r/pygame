@@ -2,6 +2,7 @@
 import pygame
 
 from config import *
+from assets import load_image
 
 _font_cache = {}
 
@@ -32,6 +33,12 @@ def draw_right_text(surface, text, y, size=FONT_SIZE, color=TEXT_COLOR):
     surface.blit(image, (WIDTH - image.get_width() - 10, y))
 
 
+def format_time(milliseconds):
+    """Turn milliseconds into minutes:seconds, for example 90000 -> 1:30"""
+    minutes, seconds = divmod(milliseconds // 1000, 60)
+    return f"{minutes}:{seconds:02d}"
+
+
 def draw_ranking(surface, best_scores, y):
     """Draw the best saved scores, from highest to lowest"""
     draw_centered_text(surface, f"TOP {TOP_SCORES_COUNT}", y, color=TITLE_COLOR)
@@ -52,12 +59,28 @@ def draw_player_selection(surface, best_scores, level):
     draw_centered_text(surface, "P2: WASD to move, LEFT SHIFT to shoot", 520, SMALL_FONT_SIZE, HINT_COLOR)
 
 
+def draw_progress_bar(surface, progress):
+    """Bar under the level name that fills up as the end of the level gets closer"""
+    laser = pygame.transform.rotate(load_image(PROGRESS_BAR_IMAGE), 90)  # Lying on its side
+    full_bar = pygame.transform.smoothscale(laser, PROGRESS_BAR_SIZE)
+    empty_bar = full_bar.copy()
+    empty_bar.set_alpha(PROGRESS_BAR_EMPTY_ALPHA)  # Faded version shown as the background of the bar
+    width, height = PROGRESS_BAR_SIZE
+    position = (WIDTH - width - 10, 42)
+    surface.blit(empty_bar, position)
+    # The third argument draws only the left part of the full bar
+    surface.blit(full_bar, position, (0, 0, round(width * progress), height))
+
+
 def draw_hud(surface, world, high_score):
     """Score, time, speed and lives shown while playing"""
     draw_text(surface, f"Score: {world.score}    High Score: {high_score}", (10, 10))
-    draw_text(surface, f"Time: {world.survival_seconds()}s", (10, 40))
+    time_played = format_time(min(world.time, LEVEL_DURATION))
+    draw_text(surface, f"Time: {time_played} / {format_time(LEVEL_DURATION)}", (10, 40))
     draw_text(surface, f"Speed: {world.players[0].current_speed()}", (10, 70))
     draw_right_text(surface, f"Level {world.level.number}: {world.level.name}", 10)
+
+    draw_progress_bar(surface, world.progress())
 
     # Lives of each player in the player's color, followed by the seconds left of each active effect
     y = 100
@@ -78,13 +101,36 @@ def draw_pause(surface):
     draw_centered_text(surface, "PAUSE", HEIGHT // 2 - 12)
 
 
-def draw_game_over(surface, entering_name, player_name):
-    """Game over message, with the name input box or the restart hint"""
-    draw_centered_text(surface, "Game Over", HEIGHT // 2 - 12, color=GAME_OVER_COLOR)
+def draw_overlay(surface):
+    """Darken the whole screen so the text on top is easy to read"""
+    tile = load_image(OVERLAY_IMAGE).copy()  # A copy, so the cached picture stays opaque
+    tile.set_alpha(OVERLAY_ALPHA)
+    for x in range(0, WIDTH, tile.get_width()):
+        for y in range(0, HEIGHT, tile.get_height()):
+            surface.blit(tile, (x, y))
+
+
+def draw_end_screen(surface, completed, level, score, entering_name, player_name):
+    """Game over or level completed message, with the name input box or the options"""
+    draw_overlay(surface)
+    if completed:
+        draw_centered_text(surface, f"Level {level.number} completed!", 200, BIG_FONT_SIZE, VICTORY_COLOR)
+    else:
+        draw_centered_text(surface, "Game Over", 200, BIG_FONT_SIZE, GAME_OVER_COLOR)
+    draw_centered_text(surface, f"Score: {score}", 260)
+
     if entering_name:
         # Name input box with a blinking cursor
         cursor = "_" if (pygame.time.get_ticks() // 500) % 2 == 0 else " "
-        draw_centered_text(surface, f"Enter your name: {player_name}{cursor}", HEIGHT // 2 + 25)
-        draw_centered_text(surface, "Press ENTER to save", HEIGHT // 2 + 65, SMALL_FONT_SIZE, HINT_COLOR)
-    else:
-        draw_centered_text(surface, "Press R to restart", HEIGHT // 2 + 25)
+        draw_centered_text(surface, f"Enter your name: {player_name}{cursor}", 320)
+        draw_centered_text(surface, "Press ENTER to save", 360, SMALL_FONT_SIZE, HINT_COLOR)
+        return
+
+    options = []
+    if completed and level.number < len(LEVELS):
+        options.append("Press N for the next level")
+    elif completed:
+        options.append("You have beaten the whole game!")
+    options.append("Press R to restart")
+    for index, option in enumerate(options):
+        draw_centered_text(surface, option, 320 + index * 40)

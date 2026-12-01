@@ -15,6 +15,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 - **Meteoritos giratorios** con **colisiones precisas** píxel a píxel.
 - **Meteoritos que se parten** en trozos más pequeños al dispararles.
 - **Naves enemigas** que patrullan y disparan (25 puntos al destruirlas).
+- **Cada nivel se supera aguantando 1 min 30 s**, con barra de progreso.
 - **4 niveles** con dificultad creciente, cada uno con su fondo y sus naves enemigas.
 - **Obstáculos** que caen desde la parte superior:
   - Aparecen inicialmente cada 500 ms en una posición horizontal aleatoria.
@@ -22,7 +23,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
   - Se eliminan al salir de la pantalla.
 - **Puntuación**: +1 por cada meteorito esquivado que sale de la pantalla y +5, +7 o +10 por cada meteorito destruido según su tamaño.
 - **Pausa** con la tecla ESC.
-- **Tiempo de supervivencia** en segundos, que se congela en pausa y en Game Over.
+- **Tiempo de supervivencia** (minutos:segundos), que se congela en pausa y al terminar la partida.
 - **Dificultad progresiva**: cada 50 puntos los obstáculos aparecen 50 ms antes (mínimo 150 ms).
 - **Velocidad ajustable** del jugador 1 con + y − (entre 2 y 12).
 - **Récord de puntuación** (*High Score*) que se conserva entre partidas.
@@ -72,7 +73,8 @@ python main.py
 | Mover izquierda/derecha| ← / →     | A / D     |
 | Disparar               | ESPACIO o Ctrl derecho | Shift izquierdo o F |
 | Pausar / continuar     | ESC       | ESC       |
-| Reiniciar (en Game Over) | R       | R         |
+| Reiniciar (al terminar) | R        | R         |
+| Siguiente nivel (al superar uno) | N | N       |
 | Velocidad + / −        | + / −     | —         |
 | Elegir jugadores (inicio) | 1 / 2  | —         |
 | Escribir nombre (fin)  | Teclado + ENTER | — |
@@ -398,3 +400,16 @@ El fondo del Reto 17 se desplaza ahora hacia abajo, dando la sensación de que l
 - **Disparo apuntado** (niveles 3 y 4): la nave apunta al jugador vivo más cercano. Se calcula el vector desde la nave hasta el jugador, se normaliza (longitud 1) y se multiplica por la velocidad del disparo. `Laser` admite ahora velocidad horizontal y gira su imagen con `math.atan2()`.
 - Cada nivel tiene su fondo y su velocidad de desplazamiento.
 - En la pantalla de jugadores se cambia de nivel con la tecla **L** (en el Reto 26 se sustituye por un menú). El nivel actual se ve arriba a la derecha.
+
+### Reto 25 — Terminar un nivel aguantando 1 min 30 s
+
+Si al menos un jugador sigue vivo cuando el reloj llega a **1:30**, el nivel está superado.
+
+- `LEVEL_DURATION = 90_000` (milisegundos) en `config.py`.
+- `World.is_completed()` devuelve `True` si `time >= LEVEL_DURATION` y no se ha perdido. Como `time` solo avanza al jugar, **la pausa no cuenta**.
+- El marcador muestra `Time: 0:45 / 1:30` y una **barra de progreso** arriba a la derecha (`World.progress()` va de 0 a 1). La barra es el sprite `laserGreen03.png` girado y estirado: primero se pinta entero y casi transparente, y encima solo la parte ya superada.
+- En `main.py`, `game_over` se sustituye por dos variables: `finished` (la partida ha terminado) y `completed` (ha terminado ganando).
+- Nueva pantalla final `draw_end_screen()` oscurecida con el fondo `black.png` semitransparente: muestra *Level N completed!* o *Game Over*, pide el nombre y después ofrece:
+  - **N**: siguiente nivel (con el mismo número de jugadores);
+  - **R**: volver a empezar.
+- Al superar el nivel 4 aparece *You have beaten the whole game!*
