@@ -14,6 +14,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 - **Efectos de sonido** al disparar, al explotar un meteorito y al recibir daño.
 - **Meteoritos giratorios** con **colisiones precisas** píxel a píxel.
 - **Meteoritos que se parten** en trozos más pequeños al dispararles.
+- **Naves enemigas** que patrullan y disparan (25 puntos al destruirlas).
 - **Obstáculos** que caen desde la parte superior:
   - Aparecen inicialmente cada 500 ms en una posición horizontal aleatoria.
   - Color y velocidad aleatorios.
@@ -46,6 +47,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 | `world.py`     | Clase `World`: la partida en curso (objetos, reloj, puntos y colisiones). |
 | `laser.py`     | Clase `Laser`: disparos.                                |
 | `explosion.py` | Clase `Explosion`: destello y chispas.                  |
+| `enemy.py`     | Clase `Enemy`: naves enemigas que disparan.             |
 | `collisions.py` | Función `collides()`: colisión precisa con máscaras.   |
 | `sounds.py`    | Clase `SoundManager`: efectos de sonido.                |
 | `hud.py`       | Textos en pantalla: menús, marcador, pausa y Game Over. |
@@ -354,3 +356,18 @@ Al disparar a un meteorito grande se parte en dos medianos, y cada mediano en do
 - `Obstacle.split()` devuelve dos fragmentos que salen **uno hacia cada lado**, con una velocidad de caída parecida a la del original.
 - Los fragmentos rebotan en los bordes laterales para no salirse de la pantalla.
 - En `World.destroy_obstacle()` se elimina el meteorito y se añaden sus fragmentos con `self.obstacles.extend(obstacle.split())`.
+
+### Reto 22 — Naves enemigas que disparan
+
+Cada 7 segundos puede aparecer una nave enemiga (máximo 2 a la vez). Baja hasta su altura de patrulla, se mueve de lado a lado y dispara láseres rojos hacia abajo.
+
+- Un láser enemigo o chocar contra una nave quita una vida (el escudo y la invulnerabilidad protegen).
+- Cada nave aguanta **2 impactos**; destruirla da **25 puntos**. Si chocas con ella también explota, pero sin dar puntos.
+- Nueva clase `Enemy` (`enemy.py`): `move()` (baja y patrulla, cambiando de sentido en los bordes), `try_shoot(now)` (dispara cada 1,8 s, solo cuando ya está en pantalla), `take_hit()` y `draw()`.
+- Se reutiliza la clase `Laser`: con velocidad positiva va hacia abajo y la imagen se voltea con `pygame.transform.flip()`.
+- En `World`:
+  - listas nuevas `enemies` y `enemy_lasers`, con su propio temporizador de aparición;
+  - `update_enemies()`, `update_enemy_lasers()`, `hit_enemy()` y `destroy_enemy()`;
+  - `find_collision(objeto, lista)` evita repetir el mismo bucle en cada tipo de choque.
+- Nuevo sonido `enemy_shot` (`sfx_laser2.ogg`).
+- Todos los ajustes están en `config.py` (`ENEMY_*`).

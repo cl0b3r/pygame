@@ -34,6 +34,20 @@ LASER_WIDTH = 6  # Width in pixels; the height keeps the image proportions
 PLAYER_LASER_IMAGE = "laserBlue01.png"
 PLAYER2_LASER_IMAGE = "laserGreen03.png"
 
+# Enemy ships
+ENEMY_IMAGE = "enemyRed1.png"
+ENEMY_WIDTH = 60
+ENEMY_SPAWN_DELAY = 7000  # Milliseconds between enemy ships
+ENEMY_MAX_ON_SCREEN = 2
+ENEMY_HEALTH = 2  # Laser hits needed to destroy a ship
+ENEMY_SPEED = 2  # Pixels per frame
+ENEMY_MIN_Y = 60  # Highest patrol height
+ENEMY_MAX_Y = 200  # Lowest patrol height
+ENEMY_SHOT_DELAY = 1800  # Milliseconds between enemy shots
+ENEMY_LASER_SPEED = 6  # Pixels per frame (positive: downwards)
+ENEMY_LASER_IMAGE = "laserRed01.png"
+ENEMY_POINTS = 25  # Points for destroying an enemy ship
+
 # Explosions
 EXPLOSION_DURATION = 450  # Milliseconds
 EXPLOSION_SPARKS = 8  # Sparks flying away from the center
@@ -46,6 +60,7 @@ SOUND_FILES = {
     "shot": ("sfx_laser1.ogg", 0.25),
     "explosion": ("sfx_zap.ogg", 0.4),
     "damage": ("sfx_shieldDown.ogg", 0.8),
+    "enemy_shot": ("sfx_laser2.ogg", 0.15),
 }
 SOUND_CHANNELS = 32  # Sounds that can play at the same time
 
