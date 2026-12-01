@@ -5,8 +5,6 @@ WIDTH = 800
 HEIGHT = 600
 FPS = 60
 WINDOW_TITLE = "Space Invaders"
-BACKGROUND_IMAGE = "darkPurple.png"  # Tile repeated to fill the window (assets/Backgrounds)
-BACKGROUND_SCROLL_SPEED = 1.0  # Pixels per frame the backdrop moves down
 # Star layers drawn on top of the backdrop: (number of stars, speed factor, width in pixels, image)
 STAR_LAYERS = [
     (30, 1.8, 7, "star1.png"),  # Far stars: small and slow
@@ -40,17 +38,11 @@ LASER_WIDTH = 6  # Width in pixels; the height keeps the image proportions
 PLAYER_LASER_IMAGE = "laserBlue01.png"
 PLAYER2_LASER_IMAGE = "laserGreen03.png"
 
-# Enemy ships
-ENEMY_IMAGE = "enemyRed1.png"
+# Enemy ships (settings shared by every level; the rest are in LEVELS)
 ENEMY_WIDTH = 60
-ENEMY_SPAWN_DELAY = 7000  # Milliseconds between enemy ships
-ENEMY_MAX_ON_SCREEN = 2
-ENEMY_HEALTH = 2  # Laser hits needed to destroy a ship
 ENEMY_SPEED = 2  # Pixels per frame
 ENEMY_MIN_Y = 60  # Highest patrol height
 ENEMY_MAX_Y = 200  # Lowest patrol height
-ENEMY_SHOT_DELAY = 1800  # Milliseconds between enemy shots
-ENEMY_LASER_SPEED = 6  # Pixels per frame (positive: downwards)
 ENEMY_LASER_IMAGE = "laserRed01.png"
 ENEMY_POINTS = 25  # Points for destroying an enemy ship
 
@@ -127,12 +119,37 @@ FRAGMENT_MIN_FALL_SPEED = 1.5  # Fragments always fall at least this fast
 METEOR_MIN_SPIN = 0.5  # Minimum rotation in degrees per frame
 METEOR_MAX_SPIN = 3  # Maximum rotation in degrees per frame
 
-SPAWN_OBSTACLE_DELAY = 500 #milliseconds
-
 # Increasing difficulty
 POINTS_PER_DIFFICULTY_LEVEL = 50  # Every this many points the spawn rate increases
 SPAWN_DELAY_DECREASE = 50  # Milliseconds removed from the spawn delay per level
-MIN_SPAWN_OBSTACLE_DELAY = 150  # The spawn delay never goes below this value (milliseconds)
+
+# Levels, from the easiest to the hardest. The meaning of each key is explained in level.py
+LEVELS = [
+    {
+        "name": "Asteroid Belt", "background": "blue.png", "scroll_speed": 1.0,
+        "meteor_delay": 950, "min_meteor_delay": 650, "meteor_speed": (2, 4),
+        "enemy_image": "enemyGreen1.png", "enemy_delay": 15000, "max_enemies": 1,
+        "enemy_health": 2, "enemy_shot_delay": 2400, "enemy_shot_speed": 5, "aimed_shots": False,
+    },
+    {
+        "name": "Enemy Territory", "background": "darkPurple.png", "scroll_speed": 1.4,
+        "meteor_delay": 800, "min_meteor_delay": 550, "meteor_speed": (2, 5),
+        "enemy_image": "enemyBlue1.png", "enemy_delay": 10000, "max_enemies": 2,
+        "enemy_health": 2, "enemy_shot_delay": 2000, "enemy_shot_speed": 6, "aimed_shots": False,
+    },
+    {
+        "name": "Meteor Storm", "background": "purple.png", "scroll_speed": 1.8,
+        "meteor_delay": 650, "min_meteor_delay": 450, "meteor_speed": (3, 6),
+        "enemy_image": "enemyRed1.png", "enemy_delay": 9000, "max_enemies": 2,
+        "enemy_health": 3, "enemy_shot_delay": 1800, "enemy_shot_speed": 6, "aimed_shots": True,
+    },
+    {
+        "name": "Final Frontier", "background": "black.png", "scroll_speed": 2.4,
+        "meteor_delay": 550, "min_meteor_delay": 380, "meteor_speed": (3, 7),
+        "enemy_image": "enemyBlack1.png", "enemy_delay": 7000, "max_enemies": 3,
+        "enemy_health": 3, "enemy_shot_delay": 1500, "enemy_shot_speed": 7, "aimed_shots": True,
+    },
+]
 
 # Saved high scores
 SCORES_FILE = "scores.txt"  # File where the scores are stored

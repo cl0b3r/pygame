@@ -7,10 +7,11 @@ from assets import load_image
 class Obstacle:
     """A spinning meteor that the player must avoid or destroy"""
 
-    def __init__(self, tier=None, center=None, velocity=None):
+    def __init__(self, tier=None, center=None, velocity=None, speed_range=(2, 7)):
         """Create a meteor.
 
-        With no arguments it is a new meteor of a random tier that appears above the screen.
+        Without tier, center and velocity it is a new meteor of a random tier that appears above the
+        screen and falls at a random speed inside speed_range.
         The fragments of a broken meteor receive their tier, center and velocity (x, y).
         """
         if tier is None:
@@ -26,7 +27,7 @@ class Obstacle:
         self.rotation_speed = random.choice((-1, 1)) * random.uniform(METEOR_MIN_SPIN, METEOR_MAX_SPIN)
 
         if velocity is None:
-            velocity = (0, random.randint(2, 7))  # New meteors fall straight down at a random speed
+            velocity = (0, random.randint(*speed_range))  # New meteors fall straight down at a random speed
         self.velocity = pygame.math.Vector2(velocity)
         if center is None:
             center = (random.randint(0, WIDTH - size) + size / 2, -size)  # Start just above the screen

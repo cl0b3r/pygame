@@ -9,7 +9,7 @@ from assets import load_image
 class Background:
     """The moving space backdrop: a tiled picture plus layers of stars scrolling downwards"""
 
-    def __init__(self, image_name=BACKGROUND_IMAGE, scroll_speed=BACKGROUND_SCROLL_SPEED):
+    def __init__(self, image_name, scroll_speed):
         tile = load_image(image_name)
         self.tile_height = tile.get_height()
         self.scroll_speed = scroll_speed  # Pixels per frame of the tiled picture

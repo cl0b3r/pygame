@@ -15,6 +15,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 - **Meteoritos giratorios** con **colisiones precisas** píxel a píxel.
 - **Meteoritos que se parten** en trozos más pequeños al dispararles.
 - **Naves enemigas** que patrullan y disparan (25 puntos al destruirlas).
+- **4 niveles** con dificultad creciente, cada uno con su fondo y sus naves enemigas.
 - **Obstáculos** que caen desde la parte superior:
   - Aparecen inicialmente cada 500 ms en una posición horizontal aleatoria.
   - Color y velocidad aleatorios.
@@ -47,6 +48,7 @@ Juego arcade 2D desarrollado en Python con [Pygame](https://www.pygame.org/). Ac
 | `world.py`     | Clase `World`: la partida en curso (objetos, reloj, puntos y colisiones). |
 | `laser.py`     | Clase `Laser`: disparos.                                |
 | `explosion.py` | Clase `Explosion`: destello y chispas.                  |
+| `level.py`     | Clase `Level`: ajustes de cada nivel.                   |
 | `enemy.py`     | Clase `Enemy`: naves enemigas que disparan.             |
 | `collisions.py` | Función `collides()`: colisión precisa con máscaras.   |
 | `sounds.py`    | Clase `SoundManager`: efectos de sonido.                |
@@ -380,3 +382,19 @@ El fondo del Reto 17 se desplaza ahora hacia abajo, dando la sensación de que l
 - **Parallax.** Encima hay dos capas de estrellas hechas con sprites (`star1.png` y `star2.png`): las lejanas son pequeñas y lentas; las cercanas, grandes y rápidas. La diferencia de velocidad crea sensación de profundidad. Una estrella que sale por abajo reaparece arriba en otra columna.
 - `Background.update()` mueve el fondo y `Background.draw()` lo pinta. En `main.py` se llama a `update()` en todas las pantallas excepto en pausa.
 - Ajustes en `config.py`: `BACKGROUND_SCROLL_SPEED` y `STAR_LAYERS`.
+
+### Reto 24 — Cuatro niveles
+
+| Nivel | Nombre          | Fondo   | Meteorito cada (mín.) | Velocidad meteoritos | Naves (máx.) | Vida nave | Disparo enemigo |
+|-------|-----------------|---------|-----------------------|----------------------|--------------|-----------|-----------------|
+| 1     | Asteroid Belt   | Azul    | 950 ms (650)          | 2–4                  | 1 cada 15 s  | 2         | Recto, cada 2,4 s |
+| 2     | Enemy Territory | Morado oscuro | 800 ms (550)    | 2–5                  | 2 cada 10 s  | 2         | Recto, cada 2,0 s |
+| 3     | Meteor Storm    | Violeta | 650 ms (450)          | 3–6                  | 2 cada 9 s   | 3         | **Apuntado**, cada 1,8 s |
+| 4     | Final Frontier  | Negro   | 550 ms (380)          | 3–7                  | 3 cada 7 s   | 3         | **Apuntado**, cada 1,5 s |
+
+- Todos los datos están en la lista `LEVELS` de `config.py`: para ajustar la dificultad no hay que tocar el código.
+- Nueva clase `Level` (`level.py`), una `@dataclass` inmutable. `get_level(n)` crea la del nivel `n`.
+- `World` recibe el nivel y de él salen el ritmo y la velocidad de los meteoritos y todo lo de las naves enemigas. La dificultad progresiva (Reto 7) sigue funcionando **dentro** de cada nivel, desde su intervalo inicial hasta su mínimo.
+- **Disparo apuntado** (niveles 3 y 4): la nave apunta al jugador vivo más cercano. Se calcula el vector desde la nave hasta el jugador, se normaliza (longitud 1) y se multiplica por la velocidad del disparo. `Laser` admite ahora velocidad horizontal y gira su imagen con `math.atan2()`.
+- Cada nivel tiene su fondo y su velocidad de desplazamiento.
+- En la pantalla de jugadores se cambia de nivel con la tecla **L** (en el Reto 26 se sustituye por un menú). El nivel actual se ve arriba a la derecha.

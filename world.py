@@ -1,3 +1,5 @@
+import pygame
+
 from config import *
 from obstacle import Obstacle
 from powerup import PowerUp
@@ -9,8 +11,9 @@ from collisions import collides
 class World:
     """One game being played: its objects, its clock, its score and the collisions between them"""
 
-    def __init__(self, players, sounds):
+    def __init__(self, players, level, sounds):
         self.players = players  # Players taking part in this game
+        self.level = level  # Level being played: it sets the difficulty
         self.sounds = sounds  # SoundManager that plays the effects
         for player in players:
             player.reset()  # Every game starts from the initial state
@@ -61,18 +64,20 @@ class World:
         """Create new meteors, power-ups and enemy ships when their delay has passed"""
         # Increasing difficulty: every POINTS_PER_DIFFICULTY_LEVEL points the delay drops, down to a minimum
         difficulty_level = self.score // POINTS_PER_DIFFICULTY_LEVEL
-        spawn_delay = max(MIN_SPAWN_OBSTACLE_DELAY, SPAWN_OBSTACLE_DELAY - difficulty_level * SPAWN_DELAY_DECREASE)
+        spawn_delay = max(self.level.min_meteor_delay,
+                          self.level.meteor_delay - difficulty_level * SPAWN_DELAY_DECREASE)
 
         if self.time - self.last_obstacle_spawn_time > spawn_delay:
-            self.obstacles.append(Obstacle())
+            self.obstacles.append(Obstacle(speed_range=self.level.meteor_speed))
             self.last_obstacle_spawn_time = self.time
 
         if self.time - self.last_powerup_spawn_time > POWERUP_SPAWN_DELAY:
             self.powerups.append(PowerUp())
             self.last_powerup_spawn_time = self.time
 
-        if len(self.enemies) < ENEMY_MAX_ON_SCREEN and self.time - self.last_enemy_spawn_time > ENEMY_SPAWN_DELAY:
-            self.enemies.append(Enemy(self.time))
+        enemy_ready = self.time - self.last_enemy_spawn_time > self.level.enemy_delay
+        if enemy_ready and len(self.enemies) < self.level.max_enemies:
+            self.enemies.append(Enemy(self.level, self.time))
             self.last_enemy_spawn_time = self.time
 
     def update_players(self):
@@ -110,10 +115,17 @@ class World:
         """Move the enemy ships and let them shoot"""
         for enemy in self.enemies:
             enemy.move()
-            laser = enemy.try_shoot(self.time)
+            laser = enemy.try_shoot(self.time, self.nearest_player_rect(enemy))
             if laser:
                 self.enemy_lasers.append(laser)
                 self.sounds.play("enemy_shot")
+
+    def nearest_player_rect(self, enemy):
+        """Rect of the living player closest to the enemy (its target), or None"""
+        rects = [player.rect for player in self.alive_players()]
+        if not rects:
+            return None
+        return min(rects, key=lambda rect: pygame.math.Vector2(rect.center).distance_to(enemy.rect.center))
 
     def update_lasers(self):
         """Move the players' bolts and damage the meteors or enemy ships they hit"""

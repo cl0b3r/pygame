@@ -5,6 +5,7 @@ from world import World
 from scores import top_scores, save_score
 from background import Background
 from sounds import SoundManager
+from level import get_level
 from hud import draw_player_selection, draw_hud, draw_pause, draw_game_over
 
 # Initialize Pygame
@@ -13,7 +14,6 @@ pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption(WINDOW_TITLE)
 clock = pygame.time.Clock()
-background = Background()
 sounds = SoundManager()
 
 # Create the two player objects
@@ -22,6 +22,8 @@ player2 = Player(*PLAYER2_START, PLAYER_COLOR2, PLAYER2_SPEED, PLAYER2_IMAGE,
                  PLAYER2_SHOOT_KEYS, PLAYER2_LASER_IMAGE)
 
 selecting_players = True  # The game starts on the player count selection screen
+level = get_level(1)  # Level that will be played
+background = Background(level.background, level.scroll_speed)  # Each level has its own backdrop
 world = None  # The game being played, created once the number of players is chosen
 
 best_scores = top_scores()  # Top scores read from scores.txt when the game starts
@@ -40,11 +42,14 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        # Player count selection screen: only the 1 and 2 keys are accepted
+        # Player count selection screen: 1 or 2 start the game, L changes the level
         elif selecting_players:
             if event.type == pygame.KEYDOWN and event.unicode in ("1", "2"):
-                world = World([player, player2] if event.unicode == "2" else [player], sounds)
+                world = World([player, player2] if event.unicode == "2" else [player], level, sounds)
                 selecting_players = False
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_l:
+                level = get_level(level.number % len(LEVELS) + 1)  # After the last level comes the first
+                background = Background(level.background, level.scroll_speed)
         # Name entry after a game over: letters build the name, BACKSPACE deletes, ENTER saves
         elif entering_name:
             if event.type == pygame.KEYDOWN:
@@ -85,7 +90,7 @@ while running:
     # Draw the frame
     background.draw(screen)  # Space backdrop, drawn first so everything else goes on top
     if selecting_players:
-        draw_player_selection(screen, best_scores)
+        draw_player_selection(screen, best_scores, level)
     else:
         world.draw(screen)
         draw_hud(screen, world, high_score)
