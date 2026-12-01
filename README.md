@@ -4,9 +4,7 @@
 
 ## Gameplay
 
-<!-- GAMEPLAY: para incrustar el vídeo, edita este README en github.com, borra la línea de abajo
-     y arrastra aquí el archivo .mp4. GitHub pondrá un enlace que se muestra como reproductor. -->
-*Vídeo pendiente de subir.*
+https://github.com/user-attachments/assets/a0a13fa4-2342-497d-8687-a0c1bbaa1178
 
 ## Cómo ejecutarlo
 
